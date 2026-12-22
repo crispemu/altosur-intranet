@@ -1,0 +1,3372 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altosur — Prototipo Intranet de Trabajadores y Gerencia (Demo 2026)</title>
+  <style>
+    :root {
+      --navy-950: #09182b;
+      --navy-900: #0f2744;
+      --navy-800: #16365d;
+      --navy-700: #1e4677;
+      --navy-100: #e7eef7;
+      --copper-600: #d97706;
+      --copper-700: #b45309;
+      --copper-500: #ea580c;
+      --copper-100: #fef3c7;
+      --copper-50: #fffbeb;
+
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+
+      --green-text: #15803d;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --yellow-text: #b45309;
+      --yellow-bg: #fef3c7;
+      --yellow-border: #fcd34d;
+      --red-text: #b91c1c;
+      --red-bg: #fee2e2;
+      --red-border: #fca5a5;
+      --blue-text: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --purple-text: #6d28d9;
+      --purple-bg: #ede9fe;
+      --slate-bg: #f1f5f9;
+
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow: 0 4px 14px rgba(15, 39, 68, 0.08);
+      --shadow-lg: 0 18px 42px rgba(9, 24, 43, 0.16);
+      --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    a { color: var(--navy-700); text-decoration: none; }
+
+    /* ===== Barra superior fija Modo Demo ===== */
+    .demo-bar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--navy-950);
+      color: #f8fafc;
+      border-bottom: 2px solid var(--copper-600);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .demo-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .demo-pill {
+      background: rgba(217, 119, 6, 0.22);
+      color: #fcd34d;
+      border: 1px solid rgba(252, 211, 77, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 10.5px;
+      text-transform: uppercase;
+    }
+    .demo-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .demo-switch-group {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .demo-switch-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .demo-switch-btn:hover { color: #ffffff; background: rgba(255,255,255,0.08); }
+    .demo-switch-btn.active {
+      background: var(--copper-600);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+    .demo-ghost-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: transparent;
+      color: #e2e8f0;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .demo-ghost-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .demo-ghost-btn.active { background: rgba(255,255,255,0.16); border-color: #94a3b8; }
+
+    /* ===== Contenedores de modo ===== */
+    .hidden { display: none !important; }
+    .worker-stage {
+      min-height: calc(100vh - 46px);
+      padding: 20px 12px 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: linear-gradient(180deg, #e7edf5 0%, #f4f6f9 260px);
+    }
+    .worker-stage.desktop-mode { padding: 20px 24px 44px; }
+    .worker-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg);
+      border-radius: 28px;
+      box-shadow: 0 22px 60px rgba(9, 24, 43, 0.2), 0 0 0 9px #0f172a, 0 0 0 11px #334155;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 760px;
+      position: relative;
+      transition: max-width 0.2s ease, border-radius 0.2s ease;
+    }
+    .worker-stage.desktop-mode .worker-shell {
+      max-width: 1240px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      min-height: 700px;
+    }
+    .device-switch-group {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .device-switch-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .device-switch-btn:hover { color: #ffffff; background: rgba(255,255,255,0.08); }
+    .device-switch-btn.active {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    /* ===== Vista PC del Trabajador ===== */
+    .pc-login-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      min-height: 640px;
+    }
+    .pc-login-grid .login-hero {
+      border-bottom: none;
+      border-right: 4px solid var(--copper-600);
+      padding: 44px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .pc-login-grid .login-hero h1 { font-size: 28px; margin-top: 22px; }
+    .pc-login-grid .login-hero p { font-size: 14px; max-width: 420px; }
+    .pc-login-pillars {
+      display: grid;
+      gap: 10px;
+      margin-top: 28px;
+      max-width: 420px;
+    }
+    .pc-pillar {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+    .pc-pillar strong { display: block; color: #fff; font-size: 13px; margin-bottom: 1px; }
+    .pc-pillar-icon {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: rgba(217, 119, 6, 0.28); color: #fcd34d;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .pc-login-grid .login-body {
+      padding: 36px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--bg);
+    }
+
+    .pc-layout {
+      display: grid;
+      grid-template-columns: 252px minmax(0, 1fr);
+      min-height: 700px;
+    }
+    .pc-sidebar {
+      background: linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 100%);
+      color: #f8fafc;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .pc-worker-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .pc-worker-name { font-weight: 700; font-size: 13.5px; color: #fff; line-height: 1.25; }
+    .pc-worker-meta { font-size: 11.5px; color: #cbd5e1; margin-top: 3px; }
+    .pc-nav { display: flex; flex-direction: column; gap: 5px; }
+    .pc-nav-btn {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .pc-nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .pc-nav-btn.active {
+      background: rgba(217, 119, 6, 0.22);
+      border-color: rgba(252, 211, 77, 0.4);
+      color: #fff;
+    }
+    .pc-nav-btn.active svg { color: #fcd34d; }
+    .pc-sidebar-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pc-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg);
+    }
+    .pc-main-header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .pc-main-header h2 { margin: 0; font-size: 18px; color: var(--navy-900); letter-spacing: -0.015em; }
+    .pc-main-header p { margin: 2px 0 0; font-size: 12.5px; color: var(--text-subtle); }
+    .pc-main-body { padding: 20px 24px 28px; flex: 1; overflow-y: auto; }
+    .pc-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .pc-two-col > .card + .card,
+    .pc-two-col-cal > .card + .card { margin-top: 0; }
+    .pc-two-col-cal {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .worker-stage.desktop-mode .cal-cell {
+      min-height: 72px;
+      padding: 8px 6px;
+      border-radius: 10px;
+    }
+    .worker-stage.desktop-mode .cal-num { font-size: 14px; }
+    .worker-stage.desktop-mode .cal-code { font-size: 10.5px; }
+    .worker-stage.desktop-mode .cal-pin { width: 9px; height: 9px; top: 6px; right: 6px; }
+    .worker-stage.desktop-mode .kpi-mini-grid { gap: 12px; }
+    .worker-stage.desktop-mode .kpi-mini { padding: 14px 12px; }
+    .worker-stage.desktop-mode .kpi-mini-val { font-size: 21px; }
+
+    @media (max-width: 900px) {
+      .pc-layout,
+      .pc-login-grid,
+      .pc-two-col,
+      .pc-two-col-cal { grid-template-columns: 1fr; }
+      .pc-login-grid .login-hero { border-right: none; border-bottom: 4px solid var(--copper-600); padding: 24px 20px; }
+      .pc-login-grid .login-body { padding: 20px; }
+      .pc-main-body { padding: 14px; }
+    }
+    @media (max-width: 520px) {
+      .worker-stage { padding: 0; background: var(--bg); }
+      .worker-shell {
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        min-height: calc(100vh - 46px);
+      }
+      .device-switch-group { display: none !important; }
+    }
+
+    /* ===== Brand Header trabajador ===== */
+    .worker-topbar {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #fff;
+      padding: 14px 16px 12px;
+      border-bottom: 3px solid var(--copper-600);
+    }
+    .worker-topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--copper-600), var(--copper-500));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+      flex-shrink: 0;
+    }
+    .brand-text-main { font-size: 16px; line-height: 1.05; display: block; }
+    .brand-text-sub { font-size: 10px; font-weight: 600; color: #cbd5e1; letter-spacing: 0.06em; text-transform: uppercase; display: block; }
+    .session-meta {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #dbeafe;
+      flex-wrap: wrap;
+    }
+    .sec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+    .timer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(217,119,6,0.28);
+      border: 1px solid rgba(252,211,77,0.45);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #fef3c7;
+    }
+    .worker-content {
+      flex: 1;
+      padding: 14px 14px 86px;
+      overflow-y: auto;
+    }
+
+    /* Bottom nav mobile */
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px 10px;
+      gap: 2px;
+      box-shadow: 0 -4px 14px rgba(15, 39, 68, 0.05);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-subtle);
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--surface-alt); color: var(--navy-900); }
+    .nav-btn.active { color: var(--navy-900); background: var(--navy-100); }
+    .nav-btn.active svg { color: var(--copper-600); }
+
+    /* ===== Componentes comunes ===== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card + .card { margin-top: 12px; }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .section-eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--text-subtle);
+      margin: 0 0 6px;
+    }
+    .muted { color: var(--text-muted); }
+    .subtle { color: var(--text-subtle); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .text-xs { font-size: 11.5px; }
+    .text-sm { font-size: 12.5px; }
+    .fw-600 { font-weight: 600; }
+    .fw-700 { font-weight: 700; }
+    .mt-1 { margin-top: 4px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .flex-wrap { flex-wrap: wrap; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .w-full { width: 100%; }
+
+    /* Botones */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-primary { background: var(--navy-900); color: #fff; }
+    .btn-primary:hover { background: var(--navy-800); }
+    .btn-copper { background: var(--copper-600); color: #fff; }
+    .btn-copper:hover { background: var(--copper-700); }
+    .btn-outline { background: #fff; color: var(--navy-900); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--surface-alt); border-color: #94a3b8; }
+    .btn-success { background: var(--green-text); color: #fff; }
+    .btn-success:hover { background: #166534; }
+    .btn-danger { background: var(--red-text); color: #fff; }
+    .btn-danger:hover { background: #991b1b; }
+    .btn-ghost-dark {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border-color: rgba(255,255,255,0.2);
+    }
+    .btn-ghost-dark:hover { background: rgba(255,255,255,0.2); }
+
+    /* Badges semáforo & estado */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+    .badge-green { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow-text); border-color: var(--yellow-border); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue-text); border-color: #93c5fd; }
+    .badge-purple { background: var(--purple-bg); color: var(--purple-text); border-color: #c4b5fd; }
+    .badge-navy { background: var(--navy-100); color: var(--navy-900); border-color: #cbd5e1; }
+    .badge-slate { background: var(--slate-bg); color: var(--text-muted); border-color: var(--border-strong); }
+
+    /* Formularios */
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy-900);
+      margin-bottom: 4px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 9px 11px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--navy-700);
+      box-shadow: 0 0 0 3px rgba(30, 70, 119, 0.12);
+    }
+    .input[readonly] {
+      background: var(--slate-bg);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+    .input.invalid { border-color: var(--red-text); background: #fff5f5; }
+    .input.valid { border-color: var(--green-text); }
+    .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 390px) { .field-grid-2 { grid-template-columns: 1fr; } }
+    .helper { font-size: 11.5px; margin-top: 4px; color: var(--text-subtle); }
+    .helper.err { color: var(--red-text); font-weight: 600; }
+    .helper.ok { color: var(--green-text); font-weight: 600; }
+
+    /* Login */
+    .login-hero {
+      background: linear-gradient(155deg, var(--navy-950) 0%, var(--navy-900) 55%, var(--navy-800) 100%);
+      color: #fff;
+      padding: 28px 20px 26px;
+      border-bottom: 4px solid var(--copper-600);
+    }
+    .login-hero h1 { margin: 14px 0 6px; font-size: 21px; line-height: 1.2; letter-spacing: -0.02em; }
+    .login-hero p { margin: 0; font-size: 13px; color: #cbd5e1; }
+    .login-body { padding: 18px 16px 24px; }
+    .quick-users {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .quick-user-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.14s ease;
+    }
+    .quick-user-btn:hover { border-color: var(--copper-600); background: var(--copper-50); }
+    .channel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .channel-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fff;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+    .channel-card.active {
+      border-color: var(--navy-900);
+      background: var(--navy-100);
+      box-shadow: 0 0 0 2px rgba(15, 39, 68, 0.12);
+    }
+    .otp-input {
+      letter-spacing: 0.45em;
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      padding: 10px;
+    }
+
+    /* Inicio trabajador */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--navy-900) 0%, #1d4270 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-banner::after {
+      content: '';
+      position: absolute;
+      right: -28px;
+      top: -28px;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(217, 119, 6, 0.18);
+    }
+    .kpi-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .kpi-mini {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .kpi-mini-val { font-size: 16px; font-weight: 800; color: var(--navy-900); font-variant-numeric: tabular-nums; }
+    .kpi-mini-lbl { font-size: 10.5px; color: var(--text-subtle); margin-top: 2px; font-weight: 600; }
+    .quick-action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .quick-action {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy-900);
+      transition: all 0.14s ease;
+    }
+    .quick-action:hover { border-color: var(--copper-600); transform: translateY(-1px); }
+    .qa-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      display: grid; place-items: center;
+      background: var(--navy-100); color: var(--navy-900);
+    }
+
+    /* Dropzone & Previews */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--surface-alt);
+      text-align: center;
+    }
+    .preview-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      margin-top: 8px;
+      text-align: left;
+    }
+    .preview-thumb {
+      width: 52px; height: 52px; border-radius: 7px; object-fit: cover;
+      border: 1px solid var(--border); flex-shrink: 0;
+      display: grid; place-items: center; background: var(--red-bg); color: var(--red-text);
+      font-weight: 800; font-size: 11px;
+    }
+    .scenario-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .scenario-btn {
+      border-radius: 8px;
+      padding: 6px 5px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    /* Calendario de turnos */
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-weekdays div {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-subtle);
+      padding: 4px 0;
+    }
+    .cal-cell {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 48px;
+      padding: 4px 3px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      transition: all 0.12s ease;
+    }
+    .cal-cell:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(15,39,68,0.1); }
+    .cal-cell.empty { border-color: transparent; background: transparent; pointer-events: none; }
+    .cal-cell.selected { outline: 2.5px solid var(--navy-900); outline-offset: 1px; z-index: 2; }
+    .cal-cell.today { box-shadow: inset 0 0 0 1.5px var(--copper-600); }
+    .cal-num { font-size: 11.5px; font-weight: 800; line-height: 1; }
+    .cal-code { font-size: 9px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+    .cal-pin {
+      position: absolute; top: 3px; right: 3px;
+      width: 7px; height: 7px; border-radius: 50%;
+      border: 1px solid #fff;
+    }
+    .shift-DIA { background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
+    .shift-NOCHE { background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
+    .shift-SUBIDA { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .shift-BAJADA { background: #ffedd5; border-color: #fdba74; color: #9a3412; }
+    .shift-DESCANSO { background: #f1f5f9; border-color: #e2e8f0; color: #475569; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: var(--text-muted); }
+    .legend-swatch { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.12); }
+
+    /* ===== Backoffice Gerencia / RR.HH. / Finanzas ===== */
+    .admin-stage {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+    }
+    .admin-header {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      border-bottom: 4px solid var(--copper-600);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .admin-header h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .admin-header p { margin: 3px 0 0; color: #cbd5e1; font-size: 13px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-card.highlight {
+      border-color: var(--green-border);
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+    }
+    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--text-subtle); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 23px; font-weight: 800; color: var(--navy-900); margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+
+    .sync-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 820px) { .sync-strip { grid-template-columns: 1fr; } }
+    .sync-chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .subtabs {
+      display: flex;
+      gap: 6px;
+      margin-top: 18px;
+      border-bottom: 1px solid var(--border-strong);
+      flex-wrap: wrap;
+    }
+    .subtab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 15px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: -1px;
+    }
+    .subtab-btn:hover { color: var(--navy-900); }
+    .subtab-btn.active { color: var(--navy-900); border-bottom-color: var(--copper-600); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .filter-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-controls .input, .filter-controls .select { width: auto; min-width: 155px; padding: 7px 10px; font-size: 12.5px; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+
+    /* Lista de documentos / rendiciones móvil */
+    .item-row {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .item-row + .item-row { margin-top: 9px; }
+    .keys-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .key-pill {
+      font-size: 10.5px;
+      padding: 5px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .key-pill.pass { background: #f0fdf4; border-color: var(--green-border); color: var(--green-text); }
+    .key-pill.warn { background: #fffbeb; border-color: var(--yellow-border); color: var(--yellow-text); }
+    .key-pill.fail { background: #fef2f2; border-color: var(--red-border); color: var(--red-text); }
+
+    /* Progress bar */
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill { height: 100%; background: var(--copper-600); border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Modal & Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(9, 24, 43, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      background: var(--navy-900);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; }
+    .modal-close {
+      background: rgba(255,255,255,0.14);
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .modal-close:hover { background: rgba(255,255,255,0.25); }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Vista previa de contrato */
+    .contract-paper {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 20px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #1e293b;
+      box-shadow: inset 0 0 0 1px #f1f5f9;
+    }
+    .contract-paper h4 { text-align: center; margin: 0 0 10px; text-transform: uppercase; color: var(--navy-900); letter-spacing: 0.04em; }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      top: 58px;
+      right: 16px;
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+      width: calc(100% - 32px);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--navy-950);
+      color: #fff;
+      border-left: 4px solid var(--copper-600);
+      border-radius: 10px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow-lg);
+      font-size: 12.5px;
+      animation: slideIn 0.2s ease;
+    }
+    .toast.success { border-left-color: #22c55e; }
+    .toast.danger { border-left-color: #ef4444; }
+    .toast.warn { border-left-color: #f59e0b; }
+    @keyframes slideIn { from { transform: translateX(18px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    .two-col-admin { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+    @media (max-width: 980px) { .two-col-admin { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <!-- BARRA SUPERIOR MODO DEMO -->
+  <header class="demo-bar">
+    <div class="demo-bar-left">
+      <span class="demo-pill">Modo Demo</span>
+      <span><strong>Altosur</strong> · Prototipo interactivo con datos ficticios (Diciembre 2026)</span>
+    </div>
+    <div class="demo-bar-actions">
+      <div class="demo-switch-group" role="tablist" aria-label="Selector de vista">
+        <button id="btn-mode-worker" class="demo-switch-btn active" type="button" onclick="setAppMode('worker')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>
+          Vista Trabajador
+        </button>
+        <button id="btn-mode-admin" class="demo-switch-btn" type="button" onclick="setAppMode('admin')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Gerencia / RR. HH. / Finanzas
+        </button>
+      </div>
+      <div id="worker-device-switch" class="device-switch-group" role="group" aria-label="Tamaño de vista del trabajador">
+        <button id="btn-device-mobile" class="device-switch-btn active" type="button" onclick="setWorkerDevice('mobile')" title="Vista móvil">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>
+          Móvil
+        </button>
+        <button id="btn-device-desktop" class="device-switch-btn" type="button" onclick="setWorkerDevice('desktop')" title="Vista PC / escritorio">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          PC
+        </button>
+      </div>
+      <button id="btn-reset-demo" class="demo-ghost-btn" type="button" onclick="resetDemoData()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        Reiniciar datos demo
+      </button>
+    </div>
+  </header>
+
+  <!-- NOTIFICACIONES TOAST -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- VISTA TRABAJADOR (MÓVIL / PC) -->
+  <main id="worker-stage" class="worker-stage">
+    <div id="worker-shell" class="worker-shell">
+      <div id="worker-app"></div>
+    </div>
+  </main>
+
+  <!-- VISTA GERENCIA / RR. HH. / FINANZAS -->
+  <main id="admin-stage" class="admin-stage hidden">
+    <div id="admin-app"></div>
+  </main>
+
+  <!-- MODAL REUTILIZABLE -->
+  <div id="modal-root" class="hidden"></div>
+
+  <script>
+    /* =========================================================================
+       ALTOSUR INTRANET PROTOTIPO — 100% AUTOCONTENIDO (SIN CDN / FILE:// READY)
+       ========================================================================= */
+
+    // ---------- Utilidades de seguridad y formato ----------
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatCLP(value) {
+      const n = Math.round(Number(value) || 0);
+      return '$' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' CLP';
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(2) + ' MB';
+    }
+
+    function nowTimestamp() {
+      const d = new Date();
+      const pad = x => String(x).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function todayISO() { return '2026-12-22'; }
+
+    function formatDateCL(iso) {
+      if (!iso) return '-';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    // ---------- Validación y formateo RUT (Módulo 11) ----------
+    function cleanRut(raw) {
+      return String(raw || '').toUpperCase().replace(/[^0-9K]/g, '');
+    }
+
+    function formatRutInput(raw) {
+      const c = cleanRut(raw).slice(0, 9);
+      if (c.length <= 1) return c;
+      const body = c.slice(0, -1);
+      const dv = c.slice(-1);
+      const formattedBody = body.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return `${formattedBody}-${dv}`;
+    }
+
+    function normalizeRut(raw) {
+      const c = cleanRut(raw);
+      if (c.length < 2) return '';
+      return c.slice(0, -1) + '-' + c.slice(-1);
+    }
+
+    function computeDv(bodyDigits) {
+      let sum = 0, mul = 2;
+      for (let i = bodyDigits.length - 1; i >= 0; i--) {
+        sum += parseInt(bodyDigits[i], 10) * mul;
+        mul = mul === 7 ? 2 : mul + 1;
+      }
+      const rem = 11 - (sum % 11);
+      if (rem === 11) return '0';
+      if (rem === 10) return 'K';
+      return String(rem);
+    }
+
+    function validateRut(raw) {
+      const c = cleanRut(raw);
+      if (c.length < 7 || c.length > 9) return false;
+      const body = c.slice(0, -1);
+      const dv = c.slice(-1);
+      if (!/^\d+$/.test(body)) return false;
+      return computeDv(body) === dv;
+    }
+
+    // ---------- Normalización de boletos y empresas (Llave 2) ----------
+    function normalizeTicketNumber(raw) {
+      const cleaned = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const stripped = cleaned.replace(/^0+/, '');
+      return stripped || (cleaned.length ? '0' : '');
+    }
+
+    function normalizeCarrier(raw) {
+      return String(raw || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, '');
+    }
+
+    // ---------- SHA-256 real (Web Crypto + fallback JS puro para file://) ----------
+    function sha256Pure(bytes) {
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      let H0=0x6a09e667,H1=0xbb67ae85,H2=0x3c6ef372,H3=0xa54ff53a,H4=0x510e527f,H5=0x9b05688c,H6=0x1f83d9ab,H7=0x5be0cd19;
+      const l = bytes.length;
+      const bitLenHi = Math.floor((l * 8) / 0x100000000);
+      const bitLenLo = (l * 8) >>> 0;
+      const paddedLen = Math.ceil((l + 9) / 64) * 64;
+      const msg = new Uint8Array(paddedLen);
+      msg.set(bytes);
+      msg[l] = 0x80;
+      const dv = new DataView(msg.buffer);
+      dv.setUint32(paddedLen - 8, bitLenHi, false);
+      dv.setUint32(paddedLen - 4, bitLenLo, false);
+      const W = new Uint32Array(64);
+      const ror = (n, b) => (n >>> b) | (n << (32 - b));
+      for (let i = 0; i < paddedLen; i += 64) {
+        for (let t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4, false);
+        for (let t = 16; t < 64; t++) {
+          const s0 = ror(W[t-15],7) ^ ror(W[t-15],18) ^ (W[t-15] >>> 3);
+          const s1 = ror(W[t-2],17) ^ ror(W[t-2],19) ^ (W[t-2] >>> 10);
+          W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+        }
+        let a=H0,b=H1,c=H2,d=H3,e=H4,f=H5,g=H6,h=H7;
+        for (let t = 0; t < 64; t++) {
+          const S1 = ror(e,6) ^ ror(e,11) ^ ror(e,25);
+          const ch = (e & f) ^ ((~e) & g);
+          const temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+          const S0 = ror(a,2) ^ ror(a,13) ^ ror(a,22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) >>> 0;
+          h=g; g=f; f=e; e=(d + temp1) >>> 0; d=c; c=b; b=a; a=(temp1 + temp2) >>> 0;
+        }
+        H0=(H0+a)>>>0; H1=(H1+b)>>>0; H2=(H2+c)>>>0; H3=(H3+d)>>>0;
+        H4=(H4+e)>>>0; H5=(H5+f)>>>0; H6=(H6+g)>>>0; H7=(H7+h)>>>0;
+      }
+      return [H0,H1,H2,H3,H4,H5,H6,H7].map(v => v.toString(16).padStart(8,'0')).join('');
+    }
+
+    async function computeSha256(uint8Bytes) {
+      try {
+        if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === 'function') {
+          const digest = await window.crypto.subtle.digest('SHA-256', uint8Bytes);
+          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (_) {
+        // fallback puro para file:// o contextos sin secure context
+      }
+      return sha256Pure(uint8Bytes);
+    }
+
+    async function computeTextSha256(str) {
+      const enc = new TextEncoder();
+      return computeSha256(enc.encode(str));
+    }
+
+    // ---------- Iconos SVG inline ----------
+    const ICON = {
+      home: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>',
+      doc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>',
+      ticket: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1a2 2 0 0 0 0 4v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 0 0-4z"/><path d="M13 7v2M13 15v2"/></svg>',
+      cal: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+      lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+      shield: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+      upload: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+      download: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+      logout: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+      csv: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 16l2-4 2 4M15 12v4"/></svg>',
+      peak: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 20h18L14 6l-3.5 6L8 9 3 20z"/></svg>'
+    };
+
+    // ---------- Datos semilla ficticios (Diciembre 2026) ----------
+    function buildMonthShifts(patternArr) {
+      // patternArr tiene exactamente 31 códigos para dic 1..31 2026
+      const map = {};
+      for (let d = 1; d <= 31; d++) {
+        const key = '2026-12-' + String(d).padStart(2, '0');
+        map[key] = patternArr[d - 1];
+      }
+      return map;
+    }
+
+    const SHIFT_META = {
+      DIA:      { label: 'Turno Día',    short: 'DÍA',  hours: '08:00 – 20:00', active: true  },
+      NOCHE:    { label: 'Turno Noche',  short: 'NOC',  hours: '20:00 – 08:00', active: true  },
+      SUBIDA:   { label: 'Subida',       short: 'SUB',  hours: 'Traslado a faena', active: false },
+      BAJADA:   { label: 'Bajada',       short: 'BAJ',  hours: 'Retorno a domicilio', active: false },
+      DESCANSO: { label: 'Descanso',     short: 'DESC', hours: 'Día libre', active: false }
+    };
+
+    function createInitialState() {
+      const faenas = [
+        { codigo: 'CASERONES',    nombre: 'Minera Caserones',                mandante: 'Minera Caserones',  webcontrol: 'Clásica', minCLP: 15000, maxCLP: 160000, syncStatus: 'Sincronizado', syncLast: '22/12/2026 11:40', checkpoint: '120/120 trabajadores' },
+        { codigo: 'LOS_BRONCES',  nombre: 'Anglo American — Los Bronces',    mandante: 'Anglo American',    webcontrol: 'Moderna', minCLP: 8000,  maxCLP: 90000,  syncStatus: 'Sincronizado', syncLast: '22/12/2026 12:05', checkpoint: '80/80 trabajadores' },
+        { codigo: 'LAS_TORTOLAS', nombre: 'Anglo American — Las Tórtolas',   mandante: 'Anglo American',    webcontrol: 'Moderna', minCLP: 8000,  maxCLP: 85000,  syncStatus: 'En espera',    syncLast: '22/12/2026 10:15', checkpoint: '40/50 trabajadores' }
+      ];
+
+      // RUTs verificados matemáticamente con Módulo 11:
+      // 17482910 -> DV 1 | 18934221 -> DV 7 | 16205887 -> DV 8
+      const workers = [
+        {
+          id: 'w-carlos',
+          rut: '17482910-1',
+          rutDisplay: '17.482.910-1',
+          fullName: 'Carlos Andrés Morales Vega',
+          cargo: 'Operador de Equipos Mayores',
+          faena: 'CASERONES',
+          roster: '7x7',
+          phoneMasked: '+56 9 **** 4821',
+          emailMasked: 'c.***@altosur.cl',
+          email: 'carlos.morales@altosur.cl',
+          shifts: buildMonthShifts([
+            'SUBIDA','DIA','DIA','DIA','DIA','DIA','DIA','BAJADA',
+            'DESCANSO','DESCANSO','DESCANSO','DESCANSO','DESCANSO','DESCANSO',
+            'SUBIDA','DIA','DIA','DIA','DIA','DIA','DIA','BAJADA',
+            'DESCANSO','DESCANSO','DESCANSO','DESCANSO','DESCANSO','DESCANSO',
+            'SUBIDA','DIA','DIA'
+          ])
+        },
+        {
+          id: 'w-maria',
+          rut: '18934221-7',
+          rutDisplay: '18.934.221-7',
+          fullName: 'María Fernanda Rojas Pinto',
+          cargo: 'Técnico Prevención de Riesgos',
+          faena: 'LOS_BRONCES',
+          roster: '7x7',
+          phoneMasked: '+56 9 **** 7319',
+          emailMasked: 'm.***@altosur.cl',
+          email: 'maria.rojas@altosur.cl',
+          shifts: buildMonthShifts([
+            'DESCANSO','DESCANSO','DESCANSO','SUBIDA','NOCHE','NOCHE','NOCHE',
+            'NOCHE','NOCHE','NOCHE','BAJADA','DESCANSO','DESCANSO','DESCANSO',
+            'DESCANSO','DESCANSO','DESCANSO','SUBIDA','NOCHE','NOCHE','NOCHE',
+            'NOCHE','NOCHE','NOCHE','BAJADA','DESCANSO','DESCANSO','DESCANSO',
+            'DESCANSO','DESCANSO','DESCANSO'
+          ])
+        },
+        {
+          id: 'w-jorge',
+          rut: '16205887-8',
+          rutDisplay: '16.205.887-8',
+          fullName: 'Jorge Ignacio Castillo Soto',
+          cargo: 'Mecánico de Mantención Planta',
+          faena: 'LAS_TORTOLAS',
+          roster: '10x10',
+          phoneMasked: '+56 9 **** 1904',
+          emailMasked: 'j.***@altosur.cl',
+          email: 'jorge.castillo@altosur.cl',
+          shifts: buildMonthShifts([
+            'SUBIDA','DIA','DIA','DIA','DIA','DIA','DIA','DIA','DIA','DIA','BAJADA',
+            'DESCANSO','DESCANSO','DESCANSO','DESCANSO','DESCANSO','DESCANSO','DESCANSO','DESCANSO','DESCANSO',
+            'SUBIDA','DIA','DIA','DIA','DIA','DIA','DIA','DIA','DIA','DIA','BAJADA'
+          ])
+        }
+      ];
+
+      const documents = [
+        // Carlos
+        { id: 'doc-1', workerId: 'w-carlos', code: 'CONTRATO_TRABAJO', name: 'Contrato de Trabajo Indefinido', direction: 'download', status: 'available', filename: '17482910-1_CONTRATO_INDEFINIDO_2025.pdf', sizeBytes: 428510, sha256: 'a19f4c2b8e7d631094b2c871e45f9a01d3b2c4e5f6a7b8c9d0e1f2a3b4c5d6e7', folder: '/Altosur/Caserones/17482910-1/01_Contratos/', updatedAt: '10/01/2026 09:15', note: '' },
+        { id: 'doc-2', workerId: 'w-carlos', code: 'ANEXO_FAENA', name: 'Anexo de Asignación Faena Caserones', direction: 'download', status: 'available', filename: '17482910-1_ANEXO_CASERONES_2026.pdf', sizeBytes: 215840, sha256: 'f82c10ab94d7e32165c8a10f92b3d4e5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1', folder: '/Altosur/Caserones/17482910-1/01_Contratos/', updatedAt: '03/06/2026 14:22', note: '' },
+        { id: 'doc-3', workerId: 'w-carlos', code: 'CERT_ANTIGUEDAD', name: 'Certificado de Antigüedad Laboral', direction: 'download', status: 'available', filename: '17482910-1_CERT_ANTIGUEDAD_202612.pdf', sizeBytes: 142320, sha256: '71bd93ef22a14c890b6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b', folder: '/Altosur/Caserones/17482910-1/03_Certificados/', updatedAt: '15/12/2026 10:02', note: '' },
+        { id: 'doc-4', workerId: 'w-carlos', code: 'CEDULA_IDENTIDAD', name: 'Cédula de Identidad (copia)', direction: 'upload', status: 'verified', filename: '17482910-1_CEDULA_IDENTIDAD_20261118_c41f8e2a.pdf', sizeBytes: 1284000, sha256: 'c41f8e2a98b765d43210fedcba9876543210abcdef1234567890abcdef123456', folder: '/Altosur/Caserones/17482910-1/02_Ingreso_Trabajador/', updatedAt: '18/11/2026 16:40', note: 'Vigente hasta 2030. Validada por RR. HH.' },
+        { id: 'doc-5', workerId: 'w-carlos', code: 'CERT_ESTUDIOS', name: 'Certificado de Estudios', direction: 'upload', status: 'pending_upload', filename: '', sizeBytes: 0, sha256: '', folder: '/Altosur/Caserones/17482910-1/02_Ingreso_Trabajador/', updatedAt: '-', note: 'Requerido para carpeta de acreditación WebControl Caserones.' },
+
+        // María
+        { id: 'doc-6', workerId: 'w-maria', code: 'CONTRATO_TRABAJO', name: 'Contrato de Trabajo Indefinido', direction: 'download', status: 'available', filename: '18934221-7_CONTRATO_INDEFINIDO_2024.pdf', sizeBytes: 412000, sha256: '11a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f80', folder: '/Altosur/Los_Bronces/18934221-7/01_Contratos/', updatedAt: '12/03/2024 11:10', note: '' },
+        { id: 'doc-7', workerId: 'w-maria', code: 'CEDULA_IDENTIDAD', name: 'Cédula de Identidad (copia)', direction: 'upload', status: 'uploaded', filename: '18934221-7_CEDULA_IDENTIDAD_20261220_55aa9102.jpg', sizeBytes: 2145000, sha256: '55aa9102bbccddee11223344556677889900aabbccddeeff1122334455667788', folder: '/Altosur/Los_Bronces/18934221-7/02_Ingreso_Trabajador/', updatedAt: '20/12/2026 09:30', note: 'Subido por trabajador, pendiente de verificación RR. HH.' },
+        { id: 'doc-8', workerId: 'w-maria', code: 'CERT_ESTUDIOS', name: 'Certificado de Estudios', direction: 'upload', status: 'verified', filename: '18934221-7_CERT_ESTUDIOS_20261005_9f0e1d2c.pdf', sizeBytes: 980400, sha256: '9f0e1d2c3b4a596877889900112233445566778899aabbccddeeff0011223344', folder: '/Altosur/Los_Bronces/18934221-7/02_Ingreso_Trabajador/', updatedAt: '05/10/2026 15:18', note: 'Título Técnico en Prevención de Riesgos verificado.' },
+
+        // Jorge
+        { id: 'doc-9', workerId: 'w-jorge', code: 'CONTRATO_TRABAJO', name: 'Contrato de Trabajo Plazo Fijo', direction: 'download', status: 'available', filename: '16205887-8_CONTRATO_PLAZO_2026.pdf', sizeBytes: 398210, sha256: '44556677889900aabbccddeeff0011223344556677889900aabbccddeeff1122', folder: '/Altosur/Las_Tortolas/16205887-8/01_Contratos/', updatedAt: '02/09/2026 10:00', note: '' },
+        { id: 'doc-10', workerId: 'w-jorge', code: 'CEDULA_IDENTIDAD', name: 'Cédula de Identidad (copia)', direction: 'upload', status: 'pending_upload', filename: '', sizeBytes: 0, sha256: '', folder: '/Altosur/Las_Tortolas/16205887-8/02_Ingreso_Trabajador/', updatedAt: '-', note: 'Pendiente de carga por renovación de cédula.' },
+        { id: 'doc-11', workerId: 'w-jorge', code: 'CERT_ESTUDIOS', name: 'Certificado de Estudios', direction: 'upload', status: 'uploaded', filename: '16205887-8_CERT_ESTUDIOS_20261219_88cc12ab.pdf', sizeBytes: 1540200, sha256: '88cc12ab9900112233445566778899aabbccddeeff0011223344556677889900', folder: '/Altosur/Las_Tortolas/16205887-8/02_Ingreso_Trabajador/', updatedAt: '19/12/2026 18:45', note: 'Pendiente revisión de RR. HH.' }
+      ];
+
+      const reimbursements = [
+        {
+          id: 'r-101', folio: 'PAS-2026-000141', workerId: 'w-carlos', faena: 'CASERONES',
+          travelDate: '2026-12-01', carrier: 'Turbus', ticketRaw: '00458921',
+          amountCLP: 42500, filename: 'boleta_turbus_0112.jpg', sizeBytes: 1482000,
+          sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+          ocrConfidence: 96, trafficLight: 'green', workflow: 'auto_validated',
+          shiftCode: 'SUBIDA', shiftCheck: 'ok',
+          keys: {
+            k1: { status: 'pass', label: 'SHA-256 único' },
+            k2: { status: 'pass', label: 'Boleto+Emp único' },
+            k3: { status: 'pass', label: 'RUT+Fecha+Valor OK' },
+            k4: { status: 'pass', label: 'OCR 96% · pHash OK' }
+          },
+          reasons: ['Viaje coincide con día de Subida en calendario de turnos.'],
+          reviewComment: 'Validado automáticamente.', reviewedBy: 'Sistema', createdAt: '01/12/2026 19:20'
+        },
+        {
+          id: 'r-102', folio: 'PAS-2026-000142', workerId: 'w-carlos', faena: 'CASERONES',
+          travelDate: '2026-12-08', carrier: 'Pullman Bus', ticketRaw: 'PB-0081240',
+          amountCLP: 44000, filename: 'pullman_bajada_0812.pdf', sizeBytes: 612400,
+          sha256: '2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae',
+          ocrConfidence: 94, trafficLight: 'green', workflow: 'approved',
+          shiftCode: 'BAJADA', shiftCheck: 'ok',
+          keys: {
+            k1: { status: 'pass', label: 'SHA-256 único' },
+            k2: { status: 'pass', label: 'Boleto+Emp único' },
+            k3: { status: 'pass', label: 'RUT+Fecha+Valor OK' },
+            k4: { status: 'pass', label: 'OCR 94% · pHash OK' }
+          },
+          reasons: ['Viaje coincide con día de Bajada.'],
+          reviewComment: 'Aprobado para nómina de pago 25/12.', reviewedBy: 'Finanzas', createdAt: '08/12/2026 21:05'
+        },
+        {
+          id: 'r-103', folio: 'PAS-2026-000143', workerId: 'w-carlos', faena: 'CASERONES',
+          travelDate: '2026-12-17', carrier: 'LATAM', ticketRaw: '045-9910421',
+          amountCLP: 138000, filename: 'pasaje_latam_copiapo.pdf', sizeBytes: 842100,
+          sha256: '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a',
+          ocrConfidence: 91, trafficLight: 'yellow', workflow: 'manual_review',
+          shiftCode: 'DIA', shiftCheck: 'warn_active',
+          keys: {
+            k1: { status: 'pass', label: 'SHA-256 único' },
+            k2: { status: 'pass', label: 'Boleto+Emp único' },
+            k3: { status: 'pass', label: 'RUT+Fecha+Valor OK' },
+            k4: { status: 'pass', label: 'OCR 91% · Sin edición' }
+          },
+          reasons: ['Fecha de viaje cae dentro de Turno Día activo (requiere visto bueno de supervisor).'],
+          reviewComment: '', reviewedBy: '', createdAt: '18/12/2026 08:40'
+        },
+        {
+          id: 'r-104', folio: 'PAS-2026-000144', workerId: 'w-maria', faena: 'LOS_BRONCES',
+          travelDate: '2026-12-04', carrier: 'Buses Ahumada', ticketRaw: '771029',
+          amountCLP: 16500, filename: 'ahumada_0412.jpg', sizeBytes: 940200,
+          sha256: '7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451',
+          ocrConfidence: 95, trafficLight: 'green', workflow: 'auto_validated',
+          shiftCode: 'SUBIDA', shiftCheck: 'ok',
+          keys: {
+            k1: { status: 'pass', label: 'SHA-256 único' },
+            k2: { status: 'pass', label: 'Boleto+Emp único' },
+            k3: { status: 'pass', label: 'RUT+Fecha+Valor OK' },
+            k4: { status: 'pass', label: 'OCR 95% · pHash OK' }
+          },
+          reasons: ['Viaje coincide con día de Subida en Los Bronces.'],
+          reviewComment: '', reviewedBy: '', createdAt: '04/12/2026 22:15'
+        },
+        {
+          id: 'r-105', folio: 'PAS-2026-000145', workerId: 'w-maria', faena: 'LOS_BRONCES',
+          travelDate: '2026-12-11', carrier: 'Turbus', ticketRaw: '458921',
+          amountCLP: 42500, filename: 'ticket_reutilizado.jpg', sizeBytes: 1210400,
+          sha256: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+          ocrConfidence: 89, trafficLight: 'red', workflow: 'rejected',
+          shiftCode: 'BAJADA', shiftCheck: 'ok',
+          keys: {
+            k1: { status: 'pass', label: 'SHA-256 distinto' },
+            k2: { status: 'fail', label: 'Boleto cruzado PAS-2026-000141' },
+            k3: { status: 'pass', label: 'RUT distinto' },
+            k4: { status: 'warn', label: 'Similitud OCR 84%' }
+          },
+          reasons: ['DUPLICADO CONFIRMADO (Llave 2): TURBUS #458921 ya fue rendido por otro trabajador (RUT 17.482.910-1, folio PAS-2026-000141).'],
+          reviewComment: 'Bloqueado automáticamente por cruce inter-RUT.', reviewedBy: 'Motor Anti-Fraude', createdAt: '12/12/2026 10:12'
+        },
+        {
+          id: 'r-106', folio: 'PAS-2026-000146', workerId: 'w-jorge', faena: 'LAS_TORTOLAS',
+          travelDate: '2026-12-11', carrier: 'Pullman Bus', ticketRaw: '902188',
+          amountCLP: 98500, filename: 'foto_borrosa_pasaje.jpg', sizeBytes: 2450100,
+          sha256: '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8',
+          ocrConfidence: 54, trafficLight: 'yellow', workflow: 'manual_review',
+          shiftCode: 'BAJADA', shiftCheck: 'ok',
+          keys: {
+            k1: { status: 'pass', label: 'SHA-256 único' },
+            k2: { status: 'pass', label: 'Boleto+Emp único' },
+            k3: { status: 'pass', label: 'RUT+Fecha+Valor OK' },
+            k4: { status: 'warn', label: 'OCR ilegible (54%)' }
+          },
+          reasons: ['Monto ($98.500 CLP) supera el máximo de la faena Las Tórtolas ($85.000 CLP).', 'OCR de baja confianza (54%): revisar imagen original.'],
+          reviewComment: '', reviewedBy: '', createdAt: '12/12/2026 15:32'
+        },
+        {
+          id: 'r-107', folio: 'PAS-2026-000147', workerId: 'w-jorge', faena: 'LAS_TORTOLAS',
+          travelDate: '2026-12-21', carrier: 'Turbus', ticketRaw: '00551290',
+          amountCLP: 21500, filename: 'turbus_subida_2112.pdf', sizeBytes: 518900,
+          sha256: '6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',
+          ocrConfidence: 97, trafficLight: 'green', workflow: 'auto_validated',
+          shiftCode: 'SUBIDA', shiftCheck: 'ok',
+          keys: {
+            k1: { status: 'pass', label: 'SHA-256 único' },
+            k2: { status: 'pass', label: 'Boleto+Emp único' },
+            k3: { status: 'pass', label: 'RUT+Fecha+Valor OK' },
+            k4: { status: 'pass', label: 'OCR 97% · pHash OK' }
+          },
+          reasons: ['Viaje coincide con día de Subida en Las Tórtolas.'],
+          reviewComment: '', reviewedBy: '', createdAt: '21/12/2026 17:48'
+        },
+        {
+          id: 'r-108', folio: 'PAS-2026-000148', workerId: 'w-jorge', faena: 'LAS_TORTOLAS',
+          travelDate: '2026-12-21', carrier: 'Turbus', ticketRaw: '551290',
+          amountCLP: 21500, filename: 'turbus_subida_2112_copia.pdf', sizeBytes: 518900,
+          sha256: '6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',
+          ocrConfidence: 97, trafficLight: 'red', workflow: 'rejected',
+          shiftCode: 'SUBIDA', shiftCheck: 'ok',
+          keys: {
+            k1: { status: 'fail', label: 'SHA-256 duplicado (PAS-2026-000147)' },
+            k2: { status: 'fail', label: 'Boleto+Emp duplicado' },
+            k3: { status: 'warn', label: 'Mismo RUT+Fecha+Valor' },
+            k4: { status: 'fail', label: 'pHash idéntico 100%' }
+          },
+          reasons: ['DUPLICADO CONFIRMADO (Llave 1 — SHA-256): archivo idéntico al folio PAS-2026-000147.'],
+          reviewComment: 'Intento duplicado bloqueado por hash SHA-256.', reviewedBy: 'Motor Anti-Fraude', createdAt: '21/12/2026 17:55'
+        }
+      ];
+
+      const auditLogs = [
+        { time: '22/12/2026 11:12:04', actor: 'Carlos Morales (17482910-1)', action: 'Descarga firmada (URL 60s)', target: 'Contrato de Trabajo Indefinido', detail: 'SHA-256: a19f4c2b…' },
+        { time: '20/12/2026 09:30:18', actor: 'María Rojas (18934221-7)', action: 'Subida OneDrive', target: 'Cédula de Identidad (copia)', detail: 'SHA-256: 55aa9102… · 2.05 MB' },
+        { time: '19/12/2026 18:45:41', actor: 'Jorge Castillo (16205887-8)', action: 'Subida OneDrive', target: 'Certificado de Estudios', detail: 'SHA-256: 88cc12ab… · 1.47 MB' },
+        { time: '18/11/2026 16:40:09', actor: 'RR. HH. (Néstor Lagos)', action: 'Verificación documental', target: 'Cédula — Carlos Morales', detail: 'Estado: Verificado' }
+      ];
+
+      const importBatches = [
+        { id: 'IMP-2026-12-A', filename: 'Turnos_Diciembre_2026_Altosur_v2.xlsx', period: 'Diciembre 2026', faena: 'Todas (3)', totalRows: 93, validRows: 93, errorRows: 0, status: 'Confirmado en PostgreSQL', uploadedAt: '29/11/2026 16:20', by: 'Néstor Lagos' }
+      ];
+
+      return {
+        faenas,
+        workers,
+        documents,
+        reimbursements,
+        auditLogs,
+        importBatches,
+        nextFolioSeq: 149
+      };
+    }
+
+    // ---------- Estado de aplicación ----------
+    let db = createInitialState();
+
+    const ui = {
+      mode: 'worker',          // 'worker' | 'admin'
+      workerDevice: 'mobile',  // 'mobile' | 'desktop'
+      sessionWorkerId: null,   // null = login screen
+      sessionSecondsLeft: 1800,
+      workerTab: 'inicio',     // 'inicio' | 'docs' | 'pasajes' | 'turnos'
+      selectedDate: '2026-12-22',
+
+      // Estado login
+      loginStep: 1,            // 1 = rut + canal, 2 = otp
+      loginRut: '',
+      loginChannel: 'whatsapp',
+      loginOtpGenerated: '',
+      loginOtpInput: '',
+      loginTargetWorkerId: null,
+
+      // Estado subida documentos (por docId)
+      pendingDocUploads: {},
+
+      // Estado formulario rendición
+      reimbForm: {
+        faena: 'CASERONES',
+        carrier: 'Turbus',
+        travelDate: '2026-12-15',
+        ticketRaw: '',
+        amountCLP: '',
+        file: null,            // { name, sizeBytes, mime, sha256, dataUrl, isPdf, simulatedOcr, simulatedMetaWarn }
+        lastResult: null
+      },
+
+      // Estado backoffice
+      adminTab: 'rendiciones', // 'rendiciones' | 'documentos' | 'turnos'
+      adminFilters: { faena: 'ALL', light: 'ALL', search: '' },
+      adminDocFilter: 'ALL',
+      excelPreview: null,
+      inspectedReimbId: null
+    };
+
+    // Timer de sesión corta (30:00)
+    setInterval(() => {
+      if (ui.sessionWorkerId && ui.sessionSecondsLeft > 0) {
+        ui.sessionSecondsLeft--;
+        const el = document.getElementById('session-timer-val');
+        if (el) {
+          const m = String(Math.floor(ui.sessionSecondsLeft / 60)).padStart(2, '0');
+          const s = String(ui.sessionSecondsLeft % 60).padStart(2, '0');
+          el.textContent = `${m}:${s}`;
+        }
+        if (ui.sessionSecondsLeft === 0) {
+          logoutWorker('Tu sesión de 30 minutos expiró por seguridad.');
+        }
+      }
+    }, 1000);
+
+    // ---------- Helpers de consulta ----------
+    const getWorker = id => db.workers.find(w => w.id === id);
+    const getFaena = code => db.faenas.find(f => f.codigo === code) || db.faenas[0];
+    const getActiveWorker = () => getWorker(ui.sessionWorkerId);
+
+    // ---------- Toasts ----------
+    function showToast(title, body, type = 'info', duration = 4800) {
+      const stack = document.getElementById('toast-stack');
+      const div = document.createElement('div');
+      div.className = 'toast ' + type;
+      div.innerHTML = `<div style="font-weight:700;margin-bottom:2px;">${esc(title)}</div><div style="color:#e2e8f0;font-size:12px;">${body}</div>`;
+      stack.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateX(14px)';
+        div.style.transition = 'all 0.2s ease';
+        setTimeout(() => div.remove(), 220);
+      }, duration);
+    }
+
+    // ---------- Modal ----------
+    function openModal(title, bodyHtml, footerHtml) {
+      const root = document.getElementById('modal-root');
+      root.className = 'modal-backdrop';
+      root.innerHTML = `
+        <div class="modal" role="dialog" aria-modal="true">
+          <div class="modal-head">
+            <h3>${title}</h3>
+            <button type="button" class="modal-close" onclick="closeModal()" aria-label="Cerrar">&times;</button>
+          </div>
+          <div class="modal-body">${bodyHtml}</div>
+          <div class="modal-foot">${footerHtml || '<button type="button" class="btn btn-outline" onclick="closeModal()">Cerrar</button>'}</div>
+        </div>
+      `;
+      root.onclick = e => { if (e.target === root) closeModal(); };
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.className = 'hidden';
+      root.innerHTML = '';
+      ui.inspectedReimbId = null;
+    }
+
+    // ---------- Controles globales de demo ----------
+    function setAppMode(mode) {
+      ui.mode = mode;
+      document.getElementById('btn-mode-worker').classList.toggle('active', mode === 'worker');
+      document.getElementById('btn-mode-admin').classList.toggle('active', mode === 'admin');
+      document.getElementById('worker-stage').classList.toggle('hidden', mode !== 'worker');
+      document.getElementById('admin-stage').classList.toggle('hidden', mode !== 'admin');
+      document.getElementById('worker-device-switch').classList.toggle('hidden', mode !== 'worker');
+      render();
+    }
+
+    function setWorkerDevice(device) {
+      ui.workerDevice = device === 'desktop' ? 'desktop' : 'mobile';
+      document.getElementById('worker-stage').classList.toggle('desktop-mode', ui.workerDevice === 'desktop');
+      document.getElementById('btn-device-mobile').classList.toggle('active', ui.workerDevice === 'mobile');
+      document.getElementById('btn-device-desktop').classList.toggle('active', ui.workerDevice === 'desktop');
+      renderWorker();
+    }
+
+    function resetDemoData() {
+      db = createInitialState();
+      ui.sessionWorkerId = null;
+      ui.sessionSecondsLeft = 1800;
+      ui.workerTab = 'inicio';
+      ui.loginStep = 1;
+      ui.loginRut = '';
+      ui.loginOtpInput = '';
+      ui.loginOtpGenerated = '';
+      ui.loginTargetWorkerId = null;
+      ui.pendingDocUploads = {};
+      ui.excelPreview = null;
+      ui.adminFilters = { faena: 'ALL', light: 'ALL', search: '' };
+      ui.adminDocFilter = 'ALL';
+      ui.reimbForm = { faena: 'CASERONES', carrier: 'Turbus', travelDate: '2026-12-15', ticketRaw: '', amountCLP: '', file: null, lastResult: null };
+      closeModal();
+      render();
+      showToast('Datos demo reiniciados', 'Se restauró el estado inicial de diciembre 2026 para los 3 trabajadores.', 'success');
+    }
+
+    // ---------- Flujo Login RUT + OTP / Magic Link ----------
+    function quickFillLogin(workerId) {
+      const w = getWorker(workerId);
+      ui.loginRut = w.rutDisplay;
+      ui.loginStep = 1;
+      ui.loginTargetWorkerId = workerId;
+      renderWorker();
+    }
+
+    function onRutInput(val) {
+      ui.loginRut = formatRutInput(val);
+      const input = document.getElementById('login-rut-input');
+      const helper = document.getElementById('login-rut-helper');
+      if (input) input.value = ui.loginRut;
+      const valid = validateRut(ui.loginRut);
+      const norm = normalizeRut(ui.loginRut);
+      const matched = db.workers.find(w => w.rut === norm);
+      if (input) {
+        input.classList.toggle('valid', valid && !!matched);
+        input.classList.toggle('invalid', ui.loginRut.length >= 9 && !valid);
+      }
+      if (helper) {
+        if (!ui.loginRut) {
+          helper.className = 'helper';
+          helper.textContent = 'Validación matemática Módulo 11 en tiempo real.';
+        } else if (!valid) {
+          helper.className = 'helper err';
+          helper.textContent = 'Dígito verificador (DV) inválido. Revisa tu RUT.';
+        } else if (!matched) {
+          helper.className = 'helper err';
+          helper.textContent = 'RUT válido, pero no figura en la nómina demo. Usa un acceso rápido abajo.';
+        } else {
+          helper.className = 'helper ok';
+          helper.textContent = `RUT válido · ${matched.fullName} (${getFaena(matched.faena).nombre})`;
+        }
+      }
+      const btn = document.getElementById('btn-send-otp');
+      if (btn) btn.disabled = !(valid && matched);
+    }
+
+    function selectLoginChannel(ch) {
+      ui.loginChannel = ch;
+      renderWorker();
+    }
+
+    function sendOtpChallenge() {
+      const norm = normalizeRut(ui.loginRut);
+      const w = db.workers.find(x => x.rut === norm);
+      if (!w) return;
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      ui.loginOtpGenerated = code;
+      ui.loginOtpInput = '';
+      ui.loginTargetWorkerId = w.id;
+      ui.loginStep = 2;
+      renderWorker();
+      const channelName = ui.loginChannel === 'whatsapp' ? `WhatsApp (${w.phoneMasked})` : `Correo (${w.emailMasked})`;
+      showToast(
+        `Mensaje simulado recibido · ${channelName}`,
+        `Tu código Altosur es <strong class="mono" style="font-size:14px;color:#fcd34d;letter-spacing:2px;">${code}</strong> (expira en 5 min).`,
+        'warn',
+        9000
+      );
+    }
+
+    function verifyOtpLogin() {
+      const entered = String(ui.loginOtpInput || '').replace(/\D/g, '');
+      if (entered !== ui.loginOtpGenerated) {
+        showToast('Código incorrecto', `Verifica el código de 6 dígitos enviado (${ui.loginOtpGenerated}).`, 'danger');
+        return;
+      }
+      completeWorkerLogin(ui.loginTargetWorkerId, ui.loginChannel === 'whatsapp' ? 'OTP WhatsApp' : 'OTP Correo');
+    }
+
+    function loginViaMagicLink() {
+      completeWorkerLogin(ui.loginTargetWorkerId, 'Magic Link');
+    }
+
+    function completeWorkerLogin(workerId, method) {
+      const w = getWorker(workerId);
+      if (!w) return;
+      ui.sessionWorkerId = w.id;
+      ui.sessionSecondsLeft = 1800;
+      ui.workerTab = 'inicio';
+      ui.reimbForm.faena = w.faena;
+      ui.reimbForm.lastResult = null;
+      db.auditLogs.unshift({
+        time: nowTimestamp(),
+        actor: `${w.fullName.split(' ')[0]} ${w.fullName.split(' ')[2] || ''} (${w.rut})`.trim(),
+        action: 'Inicio de sesión',
+        target: method,
+        detail: 'Sesión corta 30:00 · Aislamiento estricto por RUT'
+      });
+      render();
+      showToast('Sesión iniciada', `Bienvenido(a), ${w.fullName.split(' ')[0]}. Acceso aislado para RUT ${w.rutDisplay}.`, 'success');
+    }
+
+    function logoutWorker(msg) {
+      ui.sessionWorkerId = null;
+      ui.loginStep = 1;
+      ui.loginOtpInput = '';
+      render();
+      if (msg) showToast('Sesión cerrada', msg, 'info');
+    }
+
+    function setWorkerTab(tab) {
+      ui.workerTab = tab;
+      renderWorker();
+    }
+
+    // ---------- Módulo Documentos: Descarga firmada + Subida SHA-256 ----------
+    function downloadSignedDoc(docId) {
+      const d = db.documents.find(x => x.id === docId);
+      const w = getWorker(d.workerId);
+      if (!d || !w) return;
+
+      const token = Math.random().toString(36).slice(2, 12).toUpperCase();
+      db.auditLogs.unshift({
+        time: nowTimestamp(),
+        actor: `${w.fullName.split(' ')[0]} ${w.fullName.split(' ')[2] || ''} (${w.rut})`.trim(),
+        action: 'Descarga firmada (URL 60s)',
+        target: d.name,
+        detail: `SHA-256: ${d.sha256.slice(0, 8)}… · Token ${token}`
+      });
+
+      const signedUrl = `https://intranet.altosur.cl/api/v1/documents/${d.id}/stream?exp=60s&sig=${token}`;
+      const sampleText = [
+        `ALTOSUR — DOCUMENTO OFICIAL (PROTOTIPO DEMO)`,
+        `Tipo: ${d.name}`,
+        `Trabajador: ${w.fullName}`,
+        `RUT: ${w.rutDisplay}`,
+        `Faena: ${getFaena(w.faena).nombre}`,
+        `Cargo: ${w.cargo}`,
+        `Archivo OneDrive: ${d.filename}`,
+        `SHA-256: ${d.sha256}`,
+        `Fecha emisión demo: ${d.updatedAt}`,
+        ``,
+        `Este archivo fue generado localmente por el prototipo HTML de Altosur.`
+      ].join('\n');
+
+      const blobUrl = 'data:text/plain;charset=utf-8,' + encodeURIComponent(sampleText);
+
+      openModal(
+        `Vista previa segura · ${esc(d.name)}`,
+        `
+          <div style="background:var(--navy-100);border:1px solid #bfdbfe;border-radius:9px;padding:9px 11px;margin-bottom:12px;font-size:11.5px;">
+            <div style="font-weight:700;color:var(--navy-900);display:flex;align-items:center;gap:5px;">
+              ${ICON.lock} URL firmada temporal generada (expira en 60 segundos)
+            </div>
+            <div class="mono" style="word-break:break-all;color:#1e40af;margin-top:3px;">${esc(signedUrl)}</div>
+            <div class="subtle mt-1">Evento registrado automáticamente en la Auditoría de Descargas (visible en Backoffice RR. HH.).</div>
+          </div>
+          <div class="contract-paper">
+            <h4>${esc(d.name)}</h4>
+            <p>En Santiago de Chile, se deja constancia de que <strong>${esc(w.fullName)}</strong>, cédula de identidad N° <strong>${esc(w.rutDisplay)}</strong>, presta servicios para <strong>Altosur Servicios Industriales SpA</strong> en calidad de <strong>${esc(w.cargo)}</strong>, asignado a la faena <strong>${esc(getFaena(w.faena).nombre)}</strong> en sistema de turnos <strong>${esc(w.roster)}</strong>.</p>
+            <p>El presente documento proviene de la lista blanca indexada en OneDrive/SharePoint por RUT, protegido mediante permisos acotados <code>Sites.Selected</code> y trazabilidad de integridad <code>SHA-256</code>.</p>
+            <div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--border-strong);font-size:11px;color:var(--text-subtle);">
+              <div><strong>Archivo:</strong> <span class="mono">${esc(d.filename)}</span></div>
+              <div><strong>Ruta:</strong> <span class="mono">${esc(d.folder)}</span></div>
+              <div><strong>SHA-256:</strong> <span class="mono">${esc(d.sha256.slice(0, 32))}…</span></div>
+            </div>
+          </div>
+        `,
+        `
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cerrar</button>
+          <a class="btn btn-primary" href="${blobUrl}" download="${esc(d.filename.replace('.pdf', '_DEMO.txt'))}">${ICON.download} Descargar copia demo</a>
+        `
+      );
+      if (ui.mode === 'admin') renderAdmin();
+    }
+
+    async function handleDocFileInput(docId, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const allowed = ['application/pdf', 'image/jpeg', 'image/png'];
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!allowed.includes(file.type) && !['pdf','jpg','jpeg','png'].includes(ext)) {
+        showToast('Formato no permitido', 'Solo se admiten archivos PDF, JPG o PNG.', 'danger');
+        inputEl.value = '';
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showToast('Archivo demasiado pesado', `El archivo pesa ${formatBytes(file.size)}. Máximo permitido: 10 MB.`, 'danger');
+        inputEl.value = '';
+        return;
+      }
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const sha256 = await computeSha256(buf);
+      let dataUrl = '';
+      if (file.type.startsWith('image/')) {
+        dataUrl = await new Promise(res => {
+          const fr = new FileReader();
+          fr.onload = () => res(fr.result);
+          fr.readAsDataURL(file);
+        });
+      }
+      ui.pendingDocUploads[docId] = {
+        name: file.name,
+        ext: ext || 'pdf',
+        sizeBytes: file.size,
+        mime: file.type || (ext === 'pdf' ? 'application/pdf' : 'image/jpeg'),
+        sha256,
+        dataUrl,
+        isPdf: ext === 'pdf'
+      };
+      renderWorker();
+    }
+
+    async function loadSampleDocUpload(docId) {
+      const d = db.documents.find(x => x.id === docId);
+      const w = getWorker(d.workerId);
+      const payload = `SAMPLE_DOC|${w.rut}|${d.code}|${Date.now()}`;
+      const sha256 = await computeTextSha256(payload);
+      ui.pendingDocUploads[docId] = {
+        name: `${d.code.toLowerCase()}_ejemplo.pdf`,
+        ext: 'pdf',
+        sizeBytes: 1384200,
+        mime: 'application/pdf',
+        sha256,
+        dataUrl: '',
+        isPdf: true
+      };
+      renderWorker();
+      showToast('Archivo de ejemplo listo', 'Se calculó el SHA-256 y la nomenclatura automática para OneDrive.', 'info');
+    }
+
+    function confirmDocUpload(docId) {
+      const d = db.documents.find(x => x.id === docId);
+      const w = getWorker(d.workerId);
+      const pending = ui.pendingDocUploads[docId];
+      if (!d || !w || !pending) return;
+
+      const autoName = `${w.rut}_${d.code}_20261222_${pending.sha256.slice(0, 8)}.${pending.ext}`;
+      d.filename = autoName;
+      d.sizeBytes = pending.sizeBytes;
+      d.sha256 = pending.sha256;
+      d.status = 'uploaded';
+      d.updatedAt = nowTimestamp();
+      d.note = 'Subido por el trabajador desde Intranet. Pendiente de verificación RR. HH.';
+      delete ui.pendingDocUploads[docId];
+
+      db.auditLogs.unshift({
+        time: nowTimestamp(),
+        actor: `${w.fullName.split(' ')[0]} ${w.fullName.split(' ')[2] || ''} (${w.rut})`.trim(),
+        action: 'Subida OneDrive',
+        target: d.name,
+        detail: `${autoName} · SHA-256: ${pending.sha256.slice(0, 8)}…`
+      });
+
+      render();
+      showToast('Documento enviado a OneDrive', `Guardado como <span class="mono">${esc(autoName)}</span>. Visible ahora en RR. HH.`, 'success', 6000);
+    }
+
+    // ---------- Módulo Rendición de Pasajes (4 llaves + cruce turnos) ----------
+    function updateReimbField(field, value) {
+      ui.reimbForm[field] = value;
+      if (field === 'ticketRaw') {
+        const el = document.getElementById('ticket-norm-preview');
+        if (el) el.textContent = normalizeTicketNumber(value) || '—';
+      }
+      if (field === 'carrier') {
+        const el = document.getElementById('carrier-norm-preview');
+        if (el) el.textContent = normalizeCarrier(value) || '—';
+      }
+      if (field === 'faena') {
+        const f = getFaena(value);
+        const el = document.getElementById('faena-range-hint');
+        if (el) el.textContent = `Rango permitido ${f.nombre}: ${formatCLP(f.minCLP)} – ${formatCLP(f.maxCLP)}`;
+      }
+    }
+
+    async function handleReimbFileInput(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!['pdf','jpg','jpeg','png'].includes(ext)) {
+        showToast('Formato no permitido', 'Sube una foto JPG/PNG o un archivo PDF del pasaje.', 'danger');
+        inputEl.value = '';
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showToast('Archivo supera 10 MB', `Tamaño actual: ${formatBytes(file.size)}.`, 'danger');
+        inputEl.value = '';
+        return;
+      }
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const sha256 = await computeSha256(buf);
+      let dataUrl = '';
+      if (file.type.startsWith('image/')) {
+        dataUrl = await new Promise(res => {
+          const fr = new FileReader();
+          fr.onload = () => res(fr.result);
+          fr.readAsDataURL(file);
+        });
+      }
+      ui.reimbForm.file = {
+        name: file.name,
+        sizeBytes: file.size,
+        mime: file.type || 'application/pdf',
+        sha256,
+        dataUrl,
+        isPdf: ext === 'pdf',
+        simulatedOcr: 94,
+        simulatedMetaWarn: false
+      };
+      renderWorker();
+    }
+
+    async function applyReimbScenario(kind) {
+      const w = getActiveWorker();
+      if (!w) return;
+      // Buscar un día de SUBIDA o BAJADA y un día de DIA/NOCHE activo para este trabajador
+      const dates = Object.keys(w.shifts);
+      const subidaDate = dates.find(dt => (w.shifts[dt] === 'SUBIDA' || w.shifts[dt] === 'BAJADA') && dt >= '2026-12-10') || '2026-12-15';
+      const activeDate = dates.find(dt => (w.shifts[dt] === 'DIA' || w.shifts[dt] === 'NOCHE') && dt >= '2026-12-14') || '2026-12-19';
+      const faena = getFaena(w.faena);
+
+      if (kind === 'green') {
+        const uniq = String(Math.floor(700000 + Math.random() * 250000));
+        const sha = await computeTextSha256(`GREEN|${w.rut}|${uniq}|${Date.now()}`);
+        ui.reimbForm = {
+          faena: w.faena,
+          carrier: 'Pullman Bus',
+          travelDate: subidaDate,
+          ticketRaw: '00' + uniq,
+          amountCLP: String(Math.min(faena.maxCLP - 10000, Math.max(faena.minCLP + 10000, 38500))),
+          file: { name: `pasaje_pullman_${subidaDate}.jpg`, sizeBytes: 1120400, mime: 'image/jpeg', sha256: sha, dataUrl: '', isPdf: false, simulatedOcr: 96, simulatedMetaWarn: false },
+          lastResult: null
+        };
+      } else if (kind === 'yellow') {
+        const uniq = String(Math.floor(800000 + Math.random() * 190000));
+        const sha = await computeTextSha256(`YELLOW|${w.rut}|${uniq}|${Date.now()}`);
+        ui.reimbForm = {
+          faena: w.faena,
+          carrier: 'Turbus',
+          travelDate: activeDate,
+          ticketRaw: 'TB-' + uniq,
+          amountCLP: String(Math.min(faena.maxCLP - 5000, Math.max(faena.minCLP + 15000, 46000))),
+          file: { name: `comprobante_turno_activo_${activeDate}.pdf`, sizeBytes: 742000, mime: 'application/pdf', sha256: sha, dataUrl: '', isPdf: true, simulatedOcr: 68, simulatedMetaWarn: true },
+          lastResult: null
+        };
+      } else if (kind === 'red') {
+        const sha = await computeTextSha256(`RED_DUP|${Date.now()}`);
+        ui.reimbForm = {
+          faena: w.faena,
+          carrier: 'Turbus',
+          travelDate: subidaDate,
+          ticketRaw: '000 458-921',
+          amountCLP: '42500',
+          file: { name: 'foto_boleto_turbus_458921.jpg', sizeBytes: 1304000, mime: 'image/jpeg', sha256: sha, dataUrl: '', isPdf: false, simulatedOcr: 91, simulatedMetaWarn: false },
+          lastResult: null
+        };
+      }
+      renderWorker();
+      showToast('Escenario cargado', 'Revisa los datos y presiona "Enviar rendición" para evaluar las 4 llaves.', 'info', 3500);
+    }
+
+    async function submitReimbursement(e) {
+      if (e) e.preventDefault();
+      const w = getActiveWorker();
+      if (!w) return;
+      const f = ui.reimbForm;
+      const amount = Math.round(Number(f.amountCLP));
+      if (!f.travelDate || !f.ticketRaw.trim() || !amount || amount <= 0) {
+        showToast('Campos incompletos', 'Completa fecha de viaje, número de boleto y valor en $ CLP.', 'danger');
+        return;
+      }
+      if (!f.file) {
+        showToast('Falta comprobante', 'Adjunta una foto o PDF del boleto (máx. 10 MB) o usa un escenario demo.', 'danger');
+        return;
+      }
+
+      const normTicket = normalizeTicketNumber(f.ticketRaw);
+      const normCarrier = normalizeCarrier(f.carrier);
+      const faenaObj = getFaena(f.faena);
+      const activeExisting = db.reimbursements.filter(r => r.workflow !== 'rejected');
+
+      // Llave 1: SHA-256
+      const dupSha = activeExisting.find(r => r.sha256 === f.file.sha256);
+      // Llave 2: Empresa + N° boleto normalizado (cruzado entre TODOS los RUTs)
+      const dupTicket = activeExisting.find(r => normalizeCarrier(r.carrier) === normCarrier && normalizeTicketNumber(r.ticketRaw) === normTicket);
+      // Llave 3: RUT + Fecha + Valor
+      const dupTriple = activeExisting.find(r => r.workerId === w.id && r.travelDate === f.travelDate && r.amountCLP === amount);
+
+      // Cruce con turno
+      const shiftCode = w.shifts[f.travelDate] || 'DESCANSO';
+      const shiftInfo = SHIFT_META[shiftCode];
+      const isActiveShift = !!(shiftInfo && shiftInfo.active);
+      const outOfRange = amount < faenaObj.minCLP || amount > faenaObj.maxCLP;
+      const ocrLow = (f.file.simulatedOcr || 94) < 75;
+      const metaSusp = !!f.file.simulatedMetaWarn;
+
+      const reasons = [];
+      let light = 'green';
+      let workflow = 'auto_validated';
+
+      const keys = {
+        k1: { status: 'pass', label: 'SHA-256 único' },
+        k2: { status: 'pass', label: 'Boleto+Emp único' },
+        k3: { status: 'pass', label: 'RUT+Fecha+Valor OK' },
+        k4: { status: 'pass', label: `OCR ${f.file.simulatedOcr || 94}% · Metadatos OK` }
+      };
+
+      if (dupSha) {
+        light = 'red';
+        workflow = 'rejected';
+        keys.k1 = { status: 'fail', label: `SHA-256 duplicado (${dupSha.folio})` };
+        reasons.push(`DUPLICADO CONFIRMADO (Llave 1 — SHA-256): archivo idéntico al folio ${dupSha.folio}.`);
+      }
+      if (dupTicket) {
+        const owner = getWorker(dupTicket.workerId);
+        light = 'red';
+        workflow = 'rejected';
+        keys.k2 = { status: 'fail', label: `Boleto cruzado (${dupTicket.folio})` };
+        reasons.push(`DUPLICADO CONFIRMADO (Llave 2 — N° Boleto + Empresa cruzado): ${f.carrier.toUpperCase()} #${normTicket} ya existe en folio ${dupTicket.folio} (${owner ? owner.rutDisplay : ''}).`);
+      }
+      if (dupTriple) {
+        if (light !== 'red') { light = 'yellow'; workflow = 'manual_review'; }
+        keys.k3 = { status: 'warn', label: `Coincide con ${dupTriple.folio}` };
+        reasons.push(`Alerta Llave 3: Ya existe una rendición con mismo RUT + fecha + monto (${dupTriple.folio}). Verificar ida/vuelta.`);
+      }
+      if (isActiveShift) {
+        if (light !== 'red') { light = 'yellow'; workflow = 'manual_review'; }
+        reasons.push(`Cruce de turno: la fecha ${formatDateCL(f.travelDate)} corresponde a ${shiftInfo.label} activo.`);
+      }
+      if (outOfRange) {
+        if (light !== 'red') { light = 'yellow'; workflow = 'manual_review'; }
+        reasons.push(`Monto (${formatCLP(amount)}) fuera de rango para ${faenaObj.nombre} (${formatCLP(faenaObj.minCLP)} – ${formatCLP(faenaObj.maxCLP)}).`);
+      }
+      if (ocrLow || metaSusp) {
+        if (light !== 'red') { light = 'yellow'; workflow = 'manual_review'; }
+        keys.k4 = { status: 'warn', label: `OCR ${f.file.simulatedOcr || 94}%${metaSusp ? ' · Revisar EXIF' : ''}` };
+        if (ocrLow) reasons.push(`OCR con baja confianza (${f.file.simulatedOcr}%): verificar legibilidad manualmente.`);
+        if (metaSusp) reasons.push('Metadatos del archivo sugieren edición/captura secundaria: requiere revisión manual.');
+      }
+      if (reasons.length === 0) {
+        reasons.push(`Validado OK: fecha en día de ${shiftInfo ? shiftInfo.label : 'descanso'} y sin coincidencias en las 4 llaves.`);
+      }
+
+      const folio = `PAS-2026-000${db.nextFolioSeq++}`;
+      const record = {
+        id: 'r-' + Date.now(),
+        folio,
+        workerId: w.id,
+        faena: f.faena,
+        carrier: f.carrier,
+        ticketRaw: f.ticketRaw.trim(),
+        amountCLP: amount,
+        filename: f.file.name,
+        sizeBytes: f.file.sizeBytes,
+        sha256: f.file.sha256,
+        ocrConfidence: f.file.simulatedOcr || 94,
+        trafficLight: light,
+        workflow,
+        shiftCode,
+        shiftCheck: isActiveShift ? 'warn_active' : 'ok',
+        keys,
+        reasons,
+        reviewComment: light === 'red' ? 'Bloqueado automáticamente por control anti-duplicados.' : '',
+        reviewedBy: light === 'red' ? 'Motor Anti-Fraude' : (light === 'green' ? 'Sistema' : ''),
+        createdAt: nowTimestamp()
+      };
+
+      db.reimbursements.unshift(record);
+      db.auditLogs.unshift({
+        time: nowTimestamp(),
+        actor: `${w.fullName.split(' ')[0]} ${w.fullName.split(' ')[2] || ''} (${w.rut})`.trim(),
+        action: `Rendición ${folio}`,
+        target: `${f.carrier} #${normTicket} (${formatCLP(amount)})`,
+        detail: `Semáforo: ${light === 'green' ? 'VERDE' : light === 'yellow' ? 'AMARILLO' : 'ROJO'}`
+      });
+
+      ui.reimbForm.lastResult = record;
+      ui.reimbForm.ticketRaw = '';
+      ui.reimbForm.amountCLP = '';
+      ui.reimbForm.file = null;
+      render();
+
+      const tType = light === 'green' ? 'success' : (light === 'yellow' ? 'warn' : 'danger');
+      const tTitle = light === 'green' ? `Validado · ${folio}` : (light === 'yellow' ? `Revisión manual · ${folio}` : `Rechazado (Duplicado) · ${folio}`);
+      showToast(tTitle, esc(reasons[0]), tType, 6500);
+    }
+
+    function goReimburseForDate(isoDate) {
+      ui.reimbForm.travelDate = isoDate;
+      ui.reimbForm.lastResult = null;
+      ui.workerTab = 'pasajes';
+      renderWorker();
+    }
+
+    function selectCalendarDay(isoDate) {
+      ui.selectedDate = isoDate;
+      renderWorker();
+    }
+
+    // ---------- Acciones Backoffice Gerencia / RR. HH. / Finanzas ----------
+    function setAdminTab(tab) {
+      ui.adminTab = tab;
+      renderAdmin();
+    }
+
+    function updateAdminFilter(key, val) {
+      ui.adminFilters[key] = val;
+      renderAdmin();
+    }
+
+    function inspectReimbursement(reimbId) {
+      const r = db.reimbursements.find(x => x.id === reimbId);
+      if (!r) return;
+      const w = getWorker(r.workerId);
+      const f = getFaena(r.faena);
+      const sm = SHIFT_META[r.shiftCode] || SHIFT_META.DESCANSO;
+      ui.inspectedReimbId = reimbId;
+
+      openModal(
+        `Inspección de rendición · ${esc(r.folio)}`,
+        `
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <div>
+              <div style="font-weight:800;font-size:15px;color:var(--navy-900);">${esc(w.fullName)}</div>
+              <div class="subtle text-xs">RUT ${esc(w.rutDisplay)} · ${esc(f.nombre)} · Registrado ${esc(r.createdAt)}</div>
+            </div>
+            ${renderTrafficBadge(r.trafficLight)}
+          </div>
+          <div class="field-grid-2" style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px;">
+            <div><span class="subtle text-xs">Fecha de viaje</span><div class="fw-700">${formatDateCL(r.travelDate)}</div></div>
+            <div><span class="subtle text-xs">Valor rendido</span><div class="fw-700">${formatCLP(r.amountCLP)}</div></div>
+            <div><span class="subtle text-xs">Empresa + Boleto normalizado</span><div class="fw-700 mono">${esc(normalizeCarrier(r.carrier))} #${esc(normalizeTicketNumber(r.ticketRaw))}</div></div>
+            <div><span class="subtle text-xs">Cruce con calendario</span><div><span class="badge shift-${r.shiftCode}">${esc(sm.label)}</span></div></div>
+          </div>
+
+          <div class="section-eyebrow">Evaluación de las 4 llaves anti-duplicados</div>
+          <div class="keys-grid mb-3">
+            ${Object.entries(r.keys).map(([k, v], idx) => `
+              <div class="key-pill ${v.status}"><strong>Llave ${idx + 1}:</strong> ${esc(v.label)}</div>
+            `).join('')}
+          </div>
+
+          <div class="section-eyebrow">Motivos y reglas disparadas</div>
+          <ul style="margin:4px 0 12px 18px;padding:0;font-size:12.5px;color:var(--text-muted);">
+            ${r.reasons.map(msg => `<li>${esc(msg)}</li>`).join('')}
+          </ul>
+
+          <div class="text-xs subtle mb-3 mono" style="word-break:break-all;">
+            Archivo: ${esc(r.filename)} (${formatBytes(r.sizeBytes)}) · SHA-256: ${esc(r.sha256)}
+          </div>
+
+          <div class="field">
+            <label for="admin-review-comment">Observación de Gerencia / Finanzas</label>
+            <textarea id="admin-review-comment" class="textarea" rows="3" placeholder="Ej: Autorizado por jefatura de turno o rechazado por comprobante ilegible...">${esc(r.reviewComment || '')}</textarea>
+          </div>
+        `,
+        `
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cerrar</button>
+          <button type="button" class="btn btn-danger" onclick="decideReimbursement('${r.id}', 'rejected')">Rechazar</button>
+          <button type="button" class="btn btn-success" onclick="decideReimbursement('${r.id}', 'approved')">Aprobar para pago</button>
+        `
+      );
+    }
+
+    function decideReimbursement(reimbId, decision) {
+      const r = db.reimbursements.find(x => x.id === reimbId);
+      if (!r) return;
+      const commentEl = document.getElementById('admin-review-comment');
+      const comment = commentEl ? commentEl.value.trim() : '';
+      r.workflow = decision;
+      r.trafficLight = decision === 'approved' ? 'green' : 'red';
+      r.reviewComment = comment || (decision === 'approved' ? 'Aprobado por Gerencia/Finanzas.' : 'Rechazado por Gerencia/Finanzas.');
+      r.reviewedBy = 'Ernesto Muñoz (Gerencia)';
+
+      const w = getWorker(r.workerId);
+      db.auditLogs.unshift({
+        time: nowTimestamp(),
+        actor: 'Ernesto Muñoz (Gerencia)',
+        action: decision === 'approved' ? 'Rendición aprobada' : 'Rendición rechazada',
+        target: `${r.folio} · ${w ? w.rut : ''}`,
+        detail: r.reviewComment
+      });
+
+      closeModal();
+      render();
+      showToast(
+        `${r.folio} ${decision === 'approved' ? 'aprobada' : 'rechazada'}`,
+        'El historial del trabajador y los KPIs ejecutivos se actualizaron en vivo.',
+        decision === 'approved' ? 'success' : 'danger'
+      );
+    }
+
+    function reviewDocument(docId, status) {
+      const d = db.documents.find(x => x.id === docId);
+      if (!d) return;
+      const w = getWorker(d.workerId);
+      d.status = status;
+      d.note = status === 'verified'
+        ? 'Verificado por RR. HH. (Néstor Lagos).'
+        : 'Observado por RR. HH.: por favor vuelve a subir copia legible.';
+      d.updatedAt = nowTimestamp();
+
+      db.auditLogs.unshift({
+        time: nowTimestamp(),
+        actor: 'Néstor Lagos (RR. HH.)',
+        action: status === 'verified' ? 'Documento verificado' : 'Documento observado',
+        target: `${d.name} (${w.rut})`,
+        detail: d.note
+      });
+      render();
+      showToast(
+        status === 'verified' ? 'Documento verificado' : 'Documento observado',
+        `${d.name} de ${w.fullName} actualizado.`,
+        status === 'verified' ? 'success' : 'warn'
+      );
+    }
+
+    function exportFinanceCSV() {
+      const rows = getFilteredReimbursements();
+      const headers = ['Folio','RUT','Trabajador','Faena','Fecha Viaje','Empresa','Boleto Normalizado','Monto CLP','Turno','Semaforo','Estado','Observacion','SHA-256'];
+      const lines = [headers.join(';')];
+      rows.forEach(r => {
+        const w = getWorker(r.workerId);
+        const cols = [
+          r.folio, w.rutDisplay, w.fullName, getFaena(r.faena).nombre,
+          formatDateCL(r.travelDate), r.carrier,
+          `${normalizeCarrier(r.carrier)}-${normalizeTicketNumber(r.ticketRaw)}`,
+          r.amountCLP, r.shiftCode,
+          r.trafficLight === 'green' ? 'Validado' : r.trafficLight === 'yellow' ? 'Revision manual' : 'Rechazado',
+          r.workflow,
+          (r.reviewComment || '').replace(/[;\r\n]+/g, ' '),
+          r.sha256
+        ];
+        lines.push(cols.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'));
+      });
+      const csvContent = '\uFEFF' + lines.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Altosur_Rendiciones_Finanzas_Dic2026.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV exportado para Finanzas', `${rows.length} registros descargados (UTF-8 con BOM, separador ; para Excel Chile).`, 'success');
+    }
+
+    function simulateExcelPreview(filename) {
+      ui.excelPreview = {
+        filename: filename || 'Turnos_Diciembre_2026_Altosur_Actualizacion.xlsx',
+        period: 'Diciembre 2026',
+        totalRows: 95,
+        validRows: 93,
+        errorRows: 2,
+        errors: [
+          { row: 14, rut: '19.440.128-2', col: 'RUT', msg: 'Dígito verificador inválido (esperado DV 9).' },
+          { row: 67, rut: '17.482.910-1', col: 'CODIGO_TURNO', msg: 'Valor "DOBLE" no existe en catálogo (DIA, NOCHE, SUBIDA, BAJADA, DESCANSO).' }
+        ]
+      };
+      renderAdmin();
+      showToast('Validación previa lista', '93 filas válidas y 2 con observaciones detectadas antes de escribir en PostgreSQL.', 'warn');
+    }
+
+    function handleExcelInput(inputEl) {
+      const f = inputEl.files && inputEl.files[0];
+      if (!f) return;
+      if (!f.name.toLowerCase().endsWith('.xlsx')) {
+        showToast('Formato inválido', 'Selecciona una planilla Excel (.xlsx).', 'danger');
+        return;
+      }
+      simulateExcelPreview(f.name);
+    }
+
+    function commitExcelImport() {
+      if (!ui.excelPreview) return;
+      db.importBatches.unshift({
+        id: `IMP-2026-12-${String.fromCharCode(65 + db.importBatches.length)}`,
+        filename: ui.excelPreview.filename,
+        period: ui.excelPreview.period,
+        faena: 'Todas (3)',
+        totalRows: ui.excelPreview.totalRows,
+        validRows: ui.excelPreview.validRows,
+        errorRows: ui.excelPreview.errorRows,
+        status: 'Confirmado en PostgreSQL',
+        uploadedAt: nowTimestamp(),
+        by: 'Néstor Lagos'
+      });
+      db.auditLogs.unshift({
+        time: nowTimestamp(),
+        actor: 'Néstor Lagos (RR. HH.)',
+        action: 'Importación Excel → PostgreSQL',
+        target: ui.excelPreview.filename,
+        detail: `${ui.excelPreview.validRows} turnos persistidos · ${ui.excelPreview.errorRows} omitidos`
+      });
+      ui.excelPreview = null;
+      renderAdmin();
+      showToast('Carga confirmada en PostgreSQL', 'Calendario mensual actualizado para todos los trabajadores sin leer Excel en vivo.', 'success');
+    }
+
+    // ---------- Badges helpers ----------
+    function renderTrafficBadge(light) {
+      if (light === 'green') return '<span class="badge badge-green"><span class="badge-dot"></span>Validado</span>';
+      if (light === 'yellow') return '<span class="badge badge-yellow"><span class="badge-dot"></span>Revisión manual</span>';
+      return '<span class="badge badge-red"><span class="badge-dot"></span>Rechazado</span>';
+    }
+
+    function renderDocStatusBadge(status) {
+      switch (status) {
+        case 'available': return '<span class="badge badge-blue">Disponible</span>';
+        case 'verified': return '<span class="badge badge-green">Verificado</span>';
+        case 'uploaded': return '<span class="badge badge-yellow">En revisión</span>';
+        case 'rejected': return '<span class="badge badge-red">Observado</span>';
+        default: return '<span class="badge badge-slate">Pendiente</span>';
+      }
+    }
+
+    function renderWorkflowLabel(wf) {
+      const m = {
+        auto_validated: 'Validado auto',
+        approved: 'Aprobado pago',
+        manual_review: 'Cola revisión',
+        rejected: 'Bloqueado / Rech.'
+      };
+      return m[wf] || wf;
+    }
+
+    function getFilteredReimbursements() {
+      const { faena, light, search } = ui.adminFilters;
+      const q = (search || '').trim().toLowerCase();
+      return db.reimbursements.filter(r => {
+        if (faena !== 'ALL' && r.faena !== faena) return false;
+        if (light !== 'ALL' && r.trafficLight !== light) return false;
+        if (q) {
+          const w = getWorker(r.workerId);
+          const hay = `${r.folio} ${w.rut} ${w.rutDisplay} ${w.fullName} ${r.carrier} ${r.ticketRaw}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // ---------- RENDER: Vista Trabajador ----------
+    function renderWorker() {
+      const root = document.getElementById('worker-app');
+      if (!ui.sessionWorkerId) {
+        root.innerHTML = renderLoginView();
+        return;
+      }
+      const w = getActiveWorker();
+      const m = String(Math.floor(ui.sessionSecondsLeft / 60)).padStart(2, '0');
+      const s = String(ui.sessionSecondsLeft % 60).padStart(2, '0');
+
+      let tabHtml = '';
+      if (ui.workerTab === 'inicio') tabHtml = renderWorkerHome(w);
+      else if (ui.workerTab === 'docs') tabHtml = renderWorkerDocs(w);
+      else if (ui.workerTab === 'pasajes') tabHtml = renderWorkerReimbursements(w);
+      else if (ui.workerTab === 'turnos') tabHtml = renderWorkerShifts(w);
+
+      if (ui.workerDevice === 'desktop') {
+        const f = getFaena(w.faena);
+        const tabMeta = {
+          inicio:  { title: `Resumen · Hola, ${w.fullName.split(' ')[0]}`, sub: `${f.nombre} · Turno ${w.roster} · WebControl ${f.webcontrol}` },
+          docs:    { title: 'Mis Documentos (OneDrive por RUT)', sub: `Descargas con URL firmada temporal (60s) y subida validada con SHA-256` },
+          pasajes: { title: 'Rendición de Boletos de Pasajes', sub: `Control anti-duplicados de 4 llaves y cruce automático con turnos` },
+          turnos:  { title: 'Calendario de Turnos — Diciembre 2026', sub: `Persistencia en PostgreSQL · Haz clic en un día para ver detalle y cruzar pasajes` }
+        }[ui.workerTab] || { title: 'Portal del Trabajador', sub: f.nombre };
+
+        root.innerHTML = `
+          <div class="pc-layout">
+            <aside class="pc-sidebar" aria-label="Menú principal">
+              <div class="brand">
+                <div class="brand-mark">${ICON.peak}</div>
+                <div>
+                  <span class="brand-text-main">ALTOSUR</span>
+                  <span class="brand-text-sub">Intranet del Trabajador</span>
+                </div>
+              </div>
+
+              <div class="pc-worker-card">
+                <div class="pc-worker-name">${esc(w.fullName)}</div>
+                <div class="pc-worker-meta mono">${esc(w.rutDisplay)}</div>
+                <div class="pc-worker-meta">${esc(f.nombre)} · ${esc(w.roster)}</div>
+              </div>
+
+              <nav class="pc-nav">
+                <button type="button" class="pc-nav-btn ${ui.workerTab==='inicio'?'active':''}" onclick="setWorkerTab('inicio')">${ICON.home}<span>Inicio</span></button>
+                <button type="button" class="pc-nav-btn ${ui.workerTab==='docs'?'active':''}" onclick="setWorkerTab('docs')">${ICON.doc}<span>Mis Documentos</span></button>
+                <button type="button" class="pc-nav-btn ${ui.workerTab==='pasajes'?'active':''}" onclick="setWorkerTab('pasajes')">${ICON.ticket}<span>Rendición de Pasajes</span></button>
+                <button type="button" class="pc-nav-btn ${ui.workerTab==='turnos'?'active':''}" onclick="setWorkerTab('turnos')">${ICON.cal}<span>Calendario de Turnos</span></button>
+              </nav>
+
+              <div class="pc-sidebar-footer">
+                <span class="sec-badge">${ICON.lock} HTTPS · Aislado por RUT</span>
+                <span class="timer-badge">Sesión <span id="session-timer-val">${m}:${s}</span></span>
+                <button type="button" class="btn btn-sm btn-ghost-dark w-full mt-1" onclick="logoutWorker()">
+                  ${ICON.logout} Cerrar sesión
+                </button>
+              </div>
+            </aside>
+
+            <section class="pc-main">
+              <div class="pc-main-header">
+                <div>
+                  <h2>${esc(tabMeta.title)}</h2>
+                  <p>${esc(tabMeta.sub)}</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="badge badge-navy">${esc(w.rutDisplay)}</span>
+                  ${ui.workerTab !== 'pasajes' ? `<button type="button" class="btn btn-sm btn-copper" onclick="setWorkerTab('pasajes')">${ICON.ticket} Rendir pasaje</button>` : ''}
+                </div>
+              </div>
+              <div class="pc-main-body">${tabHtml}</div>
+            </section>
+          </div>
+        `;
+        return;
+      }
+
+      root.innerHTML = `
+        <div class="worker-topbar">
+          <div class="worker-topbar-row">
+            <div class="brand">
+              <div class="brand-mark">${ICON.peak}</div>
+              <div>
+                <span class="brand-text-main">ALTOSUR</span>
+                <span class="brand-text-sub">Intranet del Trabajador</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost-dark" onclick="logoutWorker()">
+              ${ICON.logout} Salir
+            </button>
+          </div>
+          <div class="session-meta">
+            <span class="sec-badge">${ICON.lock} HTTPS · Aislado RUT ${esc(w.rutDisplay)}</span>
+            <span class="timer-badge">Sesión <span id="session-timer-val">${m}:${s}</span></span>
+          </div>
+        </div>
+        <div class="worker-content">${tabHtml}</div>
+        <nav class="bottom-nav" aria-label="Navegación principal">
+          <button type="button" class="nav-btn ${ui.workerTab==='inicio'?'active':''}" onclick="setWorkerTab('inicio')">${ICON.home}<span>Inicio</span></button>
+          <button type="button" class="nav-btn ${ui.workerTab==='docs'?'active':''}" onclick="setWorkerTab('docs')">${ICON.doc}<span>Documentos</span></button>
+          <button type="button" class="nav-btn ${ui.workerTab==='pasajes'?'active':''}" onclick="setWorkerTab('pasajes')">${ICON.ticket}<span>Pasajes</span></button>
+          <button type="button" class="nav-btn ${ui.workerTab==='turnos'?'active':''}" onclick="setWorkerTab('turnos')">${ICON.cal}<span>Turnos</span></button>
+        </nav>
+      `;
+    }
+
+    function renderLoginView() {
+      const norm = normalizeRut(ui.loginRut);
+      const valid = validateRut(ui.loginRut);
+      const matched = db.workers.find(w => w.rut === norm);
+      const target = getWorker(ui.loginTargetWorkerId) || matched;
+      const isDesktop = ui.workerDevice === 'desktop';
+
+      const pillarsHtml = isDesktop ? `
+        <div class="pc-login-pillars">
+          <div class="pc-pillar">
+            <span class="pc-pillar-icon">${ICON.doc}</span>
+            <div><strong>Documentos OneDrive por RUT</strong>Descarga tu contrato con URLs firmadas (60s) y sube tu cédula o certificado con control SHA-256.</div>
+          </div>
+          <div class="pc-pillar">
+            <span class="pc-pillar-icon">${ICON.ticket}</span>
+            <div><strong>Rendición de pasajes con semáforo</strong>Validación anti-duplicados de 4 llaves y cruce automático con tus turnos activos.</div>
+          </div>
+          <div class="pc-pillar">
+            <span class="pc-pillar-icon">${ICON.cal}</span>
+            <div><strong>Calendario de turnos mensual</strong>Consulta tus días de Subida, Turno Día/Noche, Bajada y Descanso desde PostgreSQL.</div>
+          </div>
+        </div>
+      ` : '';
+
+      if (ui.loginStep === 2 && target) {
+        const dest = ui.loginChannel === 'whatsapp' ? target.phoneMasked : target.emailMasked;
+        const step2Html = `
+          <div class="login-hero">
+            <div class="brand">
+              <div class="brand-mark">${ICON.peak}</div>
+              <div>
+                <span class="brand-text-main">ALTOSUR</span>
+                <span class="brand-text-sub">Verificación sin contraseña</span>
+              </div>
+            </div>
+            <h1>Ingresa tu código OTP</h1>
+            <p>Enviamos un código de 6 dígitos a tu ${ui.loginChannel === 'whatsapp' ? 'WhatsApp' : 'correo'} registrado (<strong>${esc(dest)}</strong>).</p>
+            ${pillarsHtml}
+          </div>
+          <div class="login-body">
+            <div class="card">
+              <div class="flex items-center justify-between mb-2">
+                <span class="badge badge-navy">${esc(target.rutDisplay)}</span>
+                <span class="badge badge-green">${ICON.shield} Canal seguro</span>
+              </div>
+              <div class="fw-700" style="color:var(--navy-900);">${esc(target.fullName)}</div>
+              <div class="subtle text-xs mb-3">${esc(getFaena(target.faena).nombre)}</div>
+
+              <div class="field">
+                <label for="otp-code-input">Código de verificación (6 dígitos)</label>
+                <input id="otp-code-input" type="text" maxlength="6" inputmode="numeric" class="input otp-input mono" value="${esc(ui.loginOtpInput)}" oninput="ui.loginOtpInput=this.value.replace(/\\D/g,'');this.value=ui.loginOtpInput;" placeholder="••••••" />
+                <div class="helper">En esta demo el código generado es: <strong class="mono">${esc(ui.loginOtpGenerated)}</strong></div>
+              </div>
+
+              <button type="button" class="btn btn-primary w-full" onclick="verifyOtpLogin()">Verificar y entrar</button>
+              <button type="button" class="btn btn-copper w-full mt-2" onclick="loginViaMagicLink()">Entrar con Magic Link (1 clic)</button>
+              <button type="button" class="btn btn-outline w-full mt-2" onclick="ui.loginStep=1;renderWorker();">Cambiar RUT o canal</button>
+            </div>
+          </div>
+        `;
+        return isDesktop ? `<div class="pc-login-grid">${step2Html}</div>` : step2Html;
+      }
+
+      const step1Html = `
+        <div class="login-hero">
+          <div class="brand">
+            <div class="brand-mark">${ICON.peak}</div>
+            <div>
+              <span class="brand-text-main">ALTOSUR</span>
+              <span class="brand-text-sub">Portal de Trabajadores · SaaS Ready</span>
+            </div>
+          </div>
+          <h1>Accede con tu RUT</h1>
+          <p>Sin contraseñas. Recibe un código temporal por WhatsApp o correo y consulta tus documentos, pasajes y turnos.</p>
+          <div class="flex gap-2 mt-3 flex-wrap">
+            <span class="sec-badge">${ICON.lock} HTTPS</span>
+            <span class="sec-badge">${ICON.shield} Aislamiento estricto por RUT</span>
+          </div>
+          ${pillarsHtml}
+        </div>
+        <div class="login-body">
+          <div class="card">
+            <div class="field">
+              <label for="login-rut-input">RUT del trabajador <span class="subtle text-xs">Módulo 11</span></label>
+              <input id="login-rut-input" type="text" class="input mono fw-700 ${valid && matched ? 'valid' : ''}" placeholder="Ej: 17.482.910-1" value="${esc(ui.loginRut)}" oninput="onRutInput(this.value)" />
+              <div id="login-rut-helper" class="helper ${valid && matched ? 'ok' : ''}">
+                ${valid && matched ? `RUT válido · ${esc(matched.fullName)} (${esc(getFaena(matched.faena).nombre)})` : 'Validación matemática Módulo 11 en tiempo real.'}
+              </div>
+            </div>
+
+            <div class="field">
+              <label>¿Dónde quieres recibir tu código OTP?</label>
+              <div class="channel-grid">
+                <button type="button" class="channel-card ${ui.loginChannel==='whatsapp'?'active':''}" onclick="selectLoginChannel('whatsapp')">
+                  <strong style="color:var(--navy-900);font-size:12.5px;">WhatsApp</strong>
+                  <span class="subtle text-xs">${matched ? esc(matched.phoneMasked) : '+56 9 **** ****'}</span>
+                </button>
+                <button type="button" class="channel-card ${ui.loginChannel==='email'?'active':''}" onclick="selectLoginChannel('email')">
+                  <strong style="color:var(--navy-900);font-size:12.5px;">Correo</strong>
+                  <span class="subtle text-xs">${matched ? esc(matched.emailMasked) : 'u.***@altosur.cl'}</span>
+                </button>
+              </div>
+            </div>
+
+            <button id="btn-send-otp" type="button" class="btn btn-primary w-full" ${valid && matched ? '' : 'disabled'} onclick="sendOtpChallenge()">
+              Enviar código OTP
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="section-eyebrow">Acceso rápido · Trabajadores demo (RUT válido)</div>
+            <div class="quick-users">
+              ${db.workers.map(w => `
+                <button type="button" class="quick-user-btn" onclick="quickFillLogin('${w.id}')">
+                  <div>
+                    <div class="fw-700" style="color:var(--navy-900);font-size:12.5px;">${esc(w.fullName)}</div>
+                    <div class="subtle text-xs mono">${esc(w.rutDisplay)} · ${esc(getFaena(w.faena).nombre)}</div>
+                  </div>
+                  <span class="badge badge-navy">${esc(w.roster)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      return isDesktop ? `<div class="pc-login-grid">${step1Html}</div>` : step1Html;
+    }
+
+    function renderWorkerHome(w) {
+      const f = getFaena(w.faena);
+      const todayCode = w.shifts[todayISO()] || 'DESCANSO';
+      const todayMeta = SHIFT_META[todayCode];
+      const nextSubida = Object.keys(w.shifts).find(d => d >= todayISO() && w.shifts[d] === 'SUBIDA');
+      const myDocs = db.documents.filter(d => d.workerId === w.id && d.direction === 'upload');
+      const okDocs = myDocs.filter(d => d.status === 'verified' || d.status === 'uploaded').length;
+      const myReimb = db.reimbursements.filter(r => r.workerId === w.id);
+      const totalCLP = myReimb.filter(r => r.workflow !== 'rejected').reduce((acc, r) => acc + r.amountCLP, 0);
+      const pendCount = myReimb.filter(r => r.trafficLight === 'yellow').length;
+
+      const isDesktop = ui.workerDevice === 'desktop';
+      const quickActionsHtml = `
+        <div class="section-eyebrow ${isDesktop ? '' : 'mt-3'}">Accesos directos</div>
+        <div class="quick-action-grid">
+          <button type="button" class="quick-action" onclick="setWorkerTab('docs')">
+            <span class="qa-icon">${ICON.doc}</span>
+            <span>Mi contrato</span>
+          </button>
+          <button type="button" class="quick-action" onclick="setWorkerTab('pasajes')">
+            <span class="qa-icon" style="background:var(--copper-100);color:var(--copper-700);">${ICON.ticket}</span>
+            <span>Rendir pasaje</span>
+          </button>
+          <button type="button" class="quick-action" onclick="setWorkerTab('turnos')">
+            <span class="qa-icon">${ICON.cal}</span>
+            <span>Mis turnos</span>
+          </button>
+        </div>
+      `;
+      const pendingCardHtml = `
+        <div class="card mt-3">
+          <div class="card-header">
+            <h3 class="card-title">Estado de tus pendientes</h3>
+          </div>
+          ${myDocs.filter(d => d.status === 'pending_upload' || d.status === 'rejected').map(d => `
+            <div class="flex items-center justify-between gap-2" style="padding:7px 0;border-bottom:1px solid var(--border);">
+              <div>
+                <div class="fw-600 text-sm">${esc(d.name)}</div>
+                <div class="subtle text-xs">Requerido en OneDrive por RUT</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-copper" onclick="setWorkerTab('docs')">Subir</button>
+            </div>
+          `).join('') || `<div class="text-sm" style="color:var(--green-text);font-weight:600;">Todos tus documentos requeridos fueron cargados.</div>`}
+          <div class="mt-2 text-xs subtle">
+            Los cambios realizados aquí se reflejan instantáneamente en la vista <strong>Gerencia / RR. HH. / Finanzas</strong>.
+          </div>
+        </div>
+      `;
+      const recentReimbCardHtml = `
+        <div class="card">
+          <div class="section-eyebrow">Últimas rendiciones</div>
+          ${myReimb.slice(0, isDesktop ? 4 : 2).map(r => `
+            <div class="flex items-center justify-between gap-2" style="padding:7px 0;border-bottom:1px solid var(--border);">
+              <div>
+                <div class="fw-700 text-sm">${esc(r.carrier)} · ${formatCLP(r.amountCLP)}</div>
+                <div class="subtle text-xs">${formatDateCL(r.travelDate)} · <span class="mono">${esc(r.folio)}</span></div>
+              </div>
+              ${renderTrafficBadge(r.trafficLight)}
+            </div>
+          `).join('')}
+          <button type="button" class="btn btn-sm btn-outline w-full mt-2" onclick="setWorkerTab('pasajes')">Ver historial completo</button>
+        </div>
+      `;
+
+      return `
+        <div class="welcome-banner">
+          <div style="font-size:11.5px;color:#fde68a;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">${esc(f.nombre)} · WebControl ${esc(f.webcontrol)}</div>
+          <h2 style="margin:4px 0 3px;font-size:19px;">Hola, ${esc(w.fullName.split(' ')[0])}</h2>
+          <div style="font-size:12.5px;color:#dbeafe;">${esc(w.cargo)} · Turno ${esc(w.roster)}</div>
+          <div class="flex items-center gap-2 mt-3 flex-wrap">
+            <span class="badge shift-${todayCode}">Hoy 22/12: ${esc(todayMeta.label)}</span>
+            ${nextSubida ? `<span class="sec-badge">Próxima subida: ${formatDateCL(nextSubida)}</span>` : ''}
+          </div>
+        </div>
+
+        <div class="kpi-mini-grid">
+          <div class="kpi-mini">
+            <div class="kpi-mini-val">${okDocs}/${myDocs.length}</div>
+            <div class="kpi-mini-lbl">Docs enviados</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val">${formatCLP(totalCLP).replace(' CLP','')}</div>
+            <div class="kpi-mini-lbl">Rendido Dic</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val" style="color:${pendCount ? 'var(--yellow-text)' : 'var(--green-text)'};">${pendCount}</div>
+            <div class="kpi-mini-lbl">En revisión</div>
+          </div>
+        </div>
+
+        ${isDesktop
+          ? `<div class="pc-two-col mt-3"><div>${quickActionsHtml}${pendingCardHtml}</div>${recentReimbCardHtml}</div>`
+          : `${quickActionsHtml}${pendingCardHtml}${recentReimbCardHtml}`
+        }
+      `;
+    }
+
+    function renderWorkerDocs(w) {
+      const downloads = db.documents.filter(d => d.workerId === w.id && d.direction === 'download');
+      const uploads = db.documents.filter(d => d.workerId === w.id && d.direction === 'upload');
+
+      const docsHtml = `
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">${ICON.download} Lista blanca OneDrive</h3>
+            <span class="badge badge-navy">URLs 60s</span>
+          </div>
+          <div class="subtle text-xs mb-2">Documentos oficiales habilitados exclusivamente para RUT <strong>${esc(w.rutDisplay)}</strong>. Cada descarga queda auditada.</div>
+          ${downloads.map(d => `
+            <div class="item-row">
+              <div class="flex items-center justify-between gap-2">
+                <div class="fw-700" style="color:var(--navy-900);">${esc(d.name)}</div>
+                ${renderDocStatusBadge(d.status)}
+              </div>
+              <div class="text-xs subtle mono">${esc(d.filename)} · ${formatBytes(d.sizeBytes)}</div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs subtle">SHA-256: <span class="mono">${esc(d.sha256.slice(0,10))}…</span></span>
+                <button type="button" class="btn btn-sm btn-primary" onclick="downloadSignedDoc('${d.id}')">${ICON.download} Descargar</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">${ICON.upload} Documentos requeridos</h3>
+            <span class="badge badge-slate">Máx. 10 MB</span>
+          </div>
+          <div class="subtle text-xs mb-2">Formatos permitidos: PDF, JPG o PNG. Se calcula <code>SHA-256</code> y se nombra automáticamente antes de enviar a SharePoint/OneDrive.</div>
+          ${uploads.map(d => {
+            const p = ui.pendingDocUploads[d.id];
+            const autoName = p ? `${w.rut}_${d.code}_20261222_${p.sha256.slice(0,8)}.${p.ext}` : '';
+            return `
+              <div class="item-row">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="fw-700" style="color:var(--navy-900);">${esc(d.name)}</div>
+                  ${renderDocStatusBadge(d.status)}
+                </div>
+                ${d.filename ? `<div class="text-xs subtle mono" style="word-break:break-all;">Actual: ${esc(d.filename)} (${formatBytes(d.sizeBytes)})</div>` : ''}
+                ${d.note ? `<div class="text-xs muted">${esc(d.note)}</div>` : ''}
+
+                <div class="dropzone">
+                  <input type="file" id="doc-input-${d.id}" accept=".pdf,.jpg,.jpeg,.png" class="hidden" onchange="handleDocFileInput('${d.id}', this)" />
+                  <div class="flex gap-2 justify-between flex-wrap" style="justify-content:center;">
+                    <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('doc-input-${d.id}').click()">${ICON.upload} Elegir PDF / JPG / PNG</button>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="loadSampleDocUpload('${d.id}')">Cargar archivo de ejemplo</button>
+                  </div>
+                  ${p ? `
+                    <div class="preview-box">
+                      ${p.dataUrl ? `<img class="preview-thumb" src="${p.dataUrl}" alt="Vista previa" />` : `<div class="preview-thumb">${p.isPdf ? 'PDF' : 'IMG'}</div>`}
+                      <div style="min-width:0;flex:1;">
+                        <div class="fw-700 text-xs" style="word-break:break-all;">${esc(p.name)} (${formatBytes(p.sizeBytes)})</div>
+                        <div class="text-xs subtle mono" style="word-break:break-all;">SHA-256: ${esc(p.sha256.slice(0, 18))}…</div>
+                        <div class="text-xs" style="color:var(--navy-900);margin-top:2px;"><strong>Nombre auto:</strong> <span class="mono" style="word-break:break-all;">${esc(autoName)}</span></div>
+                        <div class="text-xs subtle mono" style="word-break:break-all;">Destino: ${esc(d.folder)}</div>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-copper w-full mt-2" onclick="confirmDocUpload('${d.id}')">Subir a OneDrive</button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      return ui.workerDevice === 'desktop' ? `<div class="pc-two-col">${docsHtml}</div>` : docsHtml;
+    }
+
+    function renderWorkerReimbursements(w) {
+      const f = ui.reimbForm;
+      const faenaObj = getFaena(f.faena);
+      const myHistory = db.reimbursements.filter(r => r.workerId === w.id);
+
+      const reimbHtml = `
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">${ICON.ticket} Nueva rendición de pasaje</h3>
+            <span class="badge badge-navy">4 llaves</span>
+          </div>
+
+          <div class="section-eyebrow">Autocompletar escenario demo</div>
+          <div class="scenario-bar">
+            <button type="button" class="scenario-btn badge-green" onclick="applyReimbScenario('green')">Probar Verde<br><span style="font-weight:500;">Subida válida</span></button>
+            <button type="button" class="scenario-btn badge-yellow" onclick="applyReimbScenario('yellow')">Probar Amarillo<br><span style="font-weight:500;">Turno activo</span></button>
+            <button type="button" class="scenario-btn badge-red" onclick="applyReimbScenario('red')">Probar Rojo<br><span style="font-weight:500;">Dup. #458921</span></button>
+          </div>
+
+          <form onsubmit="submitReimbursement(event)">
+            <div class="field-grid-2">
+              <div class="field">
+                <label>RUT (readonly)</label>
+                <input type="text" class="input mono" readonly value="${esc(w.rutDisplay)}" />
+              </div>
+              <div class="field">
+                <label>Faena</label>
+                <select class="select" onchange="updateReimbField('faena', this.value)">
+                  ${db.faenas.map(fn => `<option value="${fn.codigo}" ${f.faena===fn.codigo?'selected':''}>${esc(fn.nombre)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Nombre completo (readonly)</label>
+              <input type="text" class="input" readonly value="${esc(w.fullName)}" />
+            </div>
+            <div class="field-grid-2">
+              <div class="field">
+                <label>Empresa transporte</label>
+                <select class="select" onchange="updateReimbField('carrier', this.value)">
+                  ${['Turbus','Pullman Bus','Buses Ahumada','LATAM','Sky Airline','Cóndor Bus'].map(c => `<option ${f.carrier===c?'selected':''}>${c}</option>`).join('')}
+                </select>
+                <div class="helper mono">Clave: <span id="carrier-norm-preview">${esc(normalizeCarrier(f.carrier))}</span></div>
+              </div>
+              <div class="field">
+                <label>Fecha de viaje</label>
+                <input type="date" class="input" min="2026-12-01" max="2026-12-31" value="${esc(f.travelDate)}" onchange="updateReimbField('travelDate', this.value)" />
+              </div>
+            </div>
+            <div class="field-grid-2">
+              <div class="field">
+                <label>Número de boleto</label>
+                <input type="text" class="input mono" placeholder="Ej: 000458921" value="${esc(f.ticketRaw)}" oninput="updateReimbField('ticketRaw', this.value)" />
+                <div class="helper mono">Normalizado: <strong id="ticket-norm-preview">${esc(normalizeTicketNumber(f.ticketRaw) || '—')}</strong></div>
+              </div>
+              <div class="field">
+                <label>Valor ($ CLP)</label>
+                <input type="number" class="input" placeholder="Ej: 42500" value="${esc(f.amountCLP)}" oninput="updateReimbField('amountCLP', this.value)" />
+                <div id="faena-range-hint" class="helper">Rango ${esc(faenaObj.nombre)}: ${formatCLP(faenaObj.minCLP)} – ${formatCLP(faenaObj.maxCLP)}</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Foto o PDF del pasaje (máx. 10 MB)</label>
+              <div class="dropzone">
+                <input type="file" id="reimb-file-input" accept=".pdf,.jpg,.jpeg,.png" class="hidden" onchange="handleReimbFileInput(this)" />
+                <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('reimb-file-input').click()">${ICON.upload} Adjuntar comprobante</button>
+                ${f.file ? `
+                  <div class="preview-box">
+                    ${f.file.dataUrl ? `<img class="preview-thumb" src="${f.file.dataUrl}" alt="Boleto" />` : `<div class="preview-thumb">${f.file.isPdf ? 'PDF' : 'JPG'}</div>`}
+                    <div style="min-width:0;flex:1;">
+                      <div class="fw-700 text-xs">${esc(f.file.name)} (${formatBytes(f.file.sizeBytes)})</div>
+                      <div class="subtle text-xs mono" style="word-break:break-all;">SHA-256: ${esc(f.file.sha256.slice(0,22))}…</div>
+                      <div class="subtle text-xs">OCR estimado: <strong>${f.file.simulatedOcr || 94}%</strong>${f.file.simulatedMetaWarn ? ' · Alerta EXIF' : ''}</div>
+                    </div>
+                  </div>
+                ` : `<div class="helper">También puedes usar los 3 botones de escenario arriba.</div>`}
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-full">Evaluar 4 llaves y enviar rendición</button>
+          </form>
+
+          ${f.lastResult ? `
+            <div class="card mt-3" style="background:var(--surface-alt);border-color:${f.lastResult.trafficLight==='green'?'var(--green-border)':f.lastResult.trafficLight==='yellow'?'var(--yellow-border)':'var(--red-border)'};">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <strong class="mono">${esc(f.lastResult.folio)}</strong>
+                ${renderTrafficBadge(f.lastResult.trafficLight)}
+              </div>
+              <div class="text-xs muted">${f.lastResult.reasons.map(r => `• ${esc(r)}`).join('<br>')}</div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Mi historial (${myHistory.length})</h3>
+          </div>
+          ${myHistory.map(r => `
+            <div class="item-row">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="fw-700" style="color:var(--navy-900);">${esc(r.carrier)}</span>
+                  <span class="mono text-xs subtle"> #${esc(normalizeTicketNumber(r.ticketRaw))}</span>
+                </div>
+                ${renderTrafficBadge(r.trafficLight)}
+              </div>
+              <div class="flex items-center justify-between text-xs muted">
+                <span>${formatDateCL(r.travelDate)} · <span class="badge shift-${r.shiftCode}" style="font-size:10px;padding:1px 6px;">${esc((SHIFT_META[r.shiftCode]||{}).label || r.shiftCode)}</span></span>
+                <strong style="color:var(--navy-900);">${formatCLP(r.amountCLP)}</strong>
+              </div>
+              <div class="keys-grid">
+                ${Object.values(r.keys).map((k, idx) => `<div class="key-pill ${k.status}">L${idx+1}: ${esc(k.label)}</div>`).join('')}
+              </div>
+              ${r.reviewComment ? `<div class="text-xs" style="background:var(--navy-100);padding:6px 8px;border-radius:7px;color:var(--navy-900);"><strong>Observación (${esc(r.reviewedBy || 'Finanzas')}):</strong> ${esc(r.reviewComment)}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+      return ui.workerDevice === 'desktop' ? `<div class="pc-two-col">${reimbHtml}</div>` : reimbHtml;
+    }
+
+    function renderWorkerShifts(w) {
+      // Diciembre 2026 inicia en MARTES (índice 1 en Lu..Do)
+      const myReimb = db.reimbursements.filter(r => r.workerId === w.id);
+      const reimbByDate = {};
+      myReimb.forEach(r => {
+        if (!reimbByDate[r.travelDate]) reimbByDate[r.travelDate] = [];
+        reimbByDate[r.travelDate].push(r);
+      });
+
+      const cells = ['<div class="cal-cell empty"></div>']; // Lunes vacío
+      for (let d = 1; d <= 31; d++) {
+        const iso = '2026-12-' + String(d).padStart(2, '0');
+        const code = w.shifts[iso] || 'DESCANSO';
+        const sm = SHIFT_META[code];
+        const dayReimbs = reimbByDate[iso] || [];
+        const pinColor = dayReimbs.some(r => r.trafficLight === 'red') ? '#dc2626'
+          : dayReimbs.some(r => r.trafficLight === 'yellow') ? '#d97706'
+          : dayReimbs.length ? '#16a34a' : '';
+        cells.push(`
+          <button type="button" class="cal-cell shift-${code} ${ui.selectedDate===iso?'selected':''} ${iso===todayISO()?'today':''}" onclick="selectCalendarDay('${iso}')">
+            <span class="cal-num">${d}</span>
+            <span class="cal-code">${sm.short}</span>
+            ${pinColor ? `<span class="cal-pin" style="background:${pinColor};" title="${dayReimbs.length} pasaje(s)"></span>` : ''}
+          </button>
+        `);
+      }
+
+      const selIso = ui.selectedDate;
+      const selCode = w.shifts[selIso] || 'DESCANSO';
+      const selMeta = SHIFT_META[selCode];
+      const selReimbs = reimbByDate[selIso] || [];
+
+      const shiftsHtml = `
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">${ICON.cal} Diciembre 2026</h3>
+            <span class="badge badge-navy">Ciclo ${esc(w.roster)} · PostgreSQL</span>
+          </div>
+          <div class="cal-weekdays">
+            <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+          </div>
+          <div class="cal-grid">${cells.join('')}</div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-swatch shift-DIA"></span>Día</span>
+            <span class="legend-item"><span class="legend-swatch shift-NOCHE"></span>Noche</span>
+            <span class="legend-item"><span class="legend-swatch shift-SUBIDA"></span>Subida</span>
+            <span class="legend-item"><span class="legend-swatch shift-BAJADA"></span>Bajada</span>
+            <span class="legend-item"><span class="legend-swatch shift-DESCANSO"></span>Descanso</span>
+            <span class="legend-item"><span style="width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block;"></span>Pasaje</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <div class="section-eyebrow" style="margin:0;">Detalle del día</div>
+              <div class="fw-700" style="font-size:16px;color:var(--navy-900);">${formatDateCL(selIso)}</div>
+            </div>
+            <span class="badge shift-${selCode}">${esc(selMeta.label)}</span>
+          </div>
+          <div class="text-sm muted">
+            <strong>Horario:</strong> ${esc(selMeta.hours)}<br>
+            <strong>Faena:</strong> ${esc(getFaena(w.faena).nombre)}<br>
+            <strong>Estado cruce pasajes:</strong> ${selMeta.active ? '<span style="color:var(--yellow-text);font-weight:700;">Turno activo (rendir pasaje este día gatilla revisión manual)</span>' : '<span style="color:var(--green-text);font-weight:700;">Apto para traslado / rendición</span>'}
+          </div>
+
+          ${selReimbs.length ? `
+            <div class="mt-3">
+              <div class="section-eyebrow">Pasajes rendidos esta fecha</div>
+              ${selReimbs.map(r => `
+                <div class="flex items-center justify-between gap-2" style="padding:7px 9px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;margin-top:5px;">
+                  <div>
+                    <div class="fw-700 text-xs">${esc(r.carrier)} · ${formatCLP(r.amountCLP)}</div>
+                    <div class="mono text-xs subtle">${esc(r.folio)}</div>
+                  </div>
+                  ${renderTrafficBadge(r.trafficLight)}
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="text-xs subtle mt-3">No hay pasajes registrados para el ${formatDateCL(selIso)}.</div>`}
+
+          <button type="button" class="btn btn-copper w-full mt-3" onclick="goReimburseForDate('${selIso}')">
+            ${ICON.ticket} Rendir pasaje para esta fecha
+          </button>
+        </div>
+      `;
+      return ui.workerDevice === 'desktop' ? `<div class="pc-two-col-cal">${shiftsHtml}</div>` : shiftsHtml;
+    }
+
+    // ---------- RENDER: Vista Gerencia / RR. HH. / Finanzas ----------
+    function renderAdmin() {
+      const root = document.getElementById('admin-app');
+      const all = db.reimbursements;
+      const totalCount = all.length;
+      const totalCLP = all.reduce((s, r) => s + r.amountCLP, 0);
+      const greens = all.filter(r => r.trafficLight === 'green');
+      const yellows = all.filter(r => r.trafficLight === 'yellow');
+      const reds = all.filter(r => r.trafficLight === 'red');
+      const savedCLP = reds.reduce((s, r) => s + r.amountCLP, 0);
+
+      const reqDocs = db.documents.filter(d => d.direction === 'upload');
+      const okDocs = reqDocs.filter(d => d.status === 'verified' || d.status === 'uploaded').length;
+      const verDocs = reqDocs.filter(d => d.status === 'verified').length;
+      const docPct = reqDocs.length ? Math.round((okDocs / reqDocs.length) * 100) : 0;
+
+      let tabContent = '';
+      if (ui.adminTab === 'rendiciones') tabContent = renderAdminReimbursements();
+      else if (ui.adminTab === 'documentos') tabContent = renderAdminDocuments();
+      else if (ui.adminTab === 'turnos') tabContent = renderAdminShiftsImporter();
+
+      root.innerHTML = `
+        <div class="admin-header">
+          <div>
+            <div class="brand">
+              <div class="brand-mark">${ICON.peak}</div>
+              <div>
+                <h1 style="margin:0;">Panel Ejecutivo Altosur · Gerencia, RR. HH. y Finanzas</h1>
+                <p>Referentes: Ernesto Muñoz y Néstor Lagos · Multi-tenant preparado para escalamiento SaaS WebControl</p>
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <span class="sec-badge">${ICON.shield} OneDrive Sites.Selected</span>
+            <button type="button" class="btn btn-copper btn-sm" onclick="exportFinanceCSV()">${ICON.csv} Exportar CSV Finanzas</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Rendiciones Dic 2026</div>
+            <div class="kpi-value">${totalCount}</div>
+            <div class="kpi-sub">${formatCLP(totalCLP)} solicitados</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Validado (Verde)</div>
+            <div class="kpi-value" style="color:var(--green-text);">${greens.length}</div>
+            <div class="kpi-sub">${totalCount ? Math.round(greens.length/totalCount*100) : 0}% sin objeciones</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Revisión manual (Amarillo)</div>
+            <div class="kpi-value" style="color:var(--yellow-text);">${yellows.length}</div>
+            <div class="kpi-sub">${totalCount ? Math.round(yellows.length/totalCount*100) : 0}% por turno/OCR/rango</div>
+          </div>
+          <div class="kpi-card highlight">
+            <div class="kpi-label">Ahorro duplicados (Rojo)</div>
+            <div class="kpi-value" style="color:var(--green-text);">${formatCLP(savedCLP).replace(' CLP','')}</div>
+            <div class="kpi-sub">${reds.length} boleto(s) bloqueado(s)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Cumplimiento documental</div>
+            <div class="kpi-value">${docPct}%</div>
+            <div class="kpi-sub">${verDocs} verificados · ${okDocs}/${reqDocs.length} cargados</div>
+            <div class="progress-track"><div class="progress-fill" style="width:${docPct}%;"></div></div>
+          </div>
+        </div>
+
+        <div class="sync-strip">
+          ${db.faenas.map(fn => `
+            <div class="sync-chip">
+              <div>
+                <div class="fw-700" style="color:var(--navy-900);">${esc(fn.nombre)}</div>
+                <div class="subtle text-xs">Módulo 2 · WebControl <strong>${esc(fn.webcontrol)}</strong> · ${esc(fn.checkpoint)}</div>
+              </div>
+              <span class="badge ${fn.syncStatus==='Sincronizado'?'badge-green':'badge-yellow'}">${esc(fn.syncStatus)}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="subtabs">
+          <button type="button" class="subtab-btn ${ui.adminTab==='rendiciones'?'active':''}" onclick="setAdminTab('rendiciones')">
+            ${ICON.ticket} Rendiciones y Revisión (${totalCount})
+          </button>
+          <button type="button" class="subtab-btn ${ui.adminTab==='documentos'?'active':''}" onclick="setAdminTab('documentos')">
+            ${ICON.doc} Documentos y Auditoría (${db.auditLogs.length})
+          </button>
+          <button type="button" class="subtab-btn ${ui.adminTab==='turnos'?'active':''}" onclick="setAdminTab('turnos')">
+            ${ICON.cal} Importador Turnos Excel (.xlsx)
+          </button>
+        </div>
+
+        <div class="mt-3">${tabContent}</div>
+      `;
+    }
+
+    function renderAdminReimbursements() {
+      const rows = getFilteredReimbursements();
+      return `
+        <div class="card">
+          <div class="filter-bar">
+            <div class="filter-controls">
+              <select class="select" onchange="updateAdminFilter('faena', this.value)">
+                <option value="ALL" ${ui.adminFilters.faena==='ALL'?'selected':''}>Todas las faenas</option>
+                ${db.faenas.map(fn => `<option value="${fn.codigo}" ${ui.adminFilters.faena===fn.codigo?'selected':''}>${esc(fn.nombre)}</option>`).join('')}
+              </select>
+              <select class="select" onchange="updateAdminFilter('light', this.value)">
+                <option value="ALL" ${ui.adminFilters.light==='ALL'?'selected':''}>Todos los semáforos</option>
+                <option value="green" ${ui.adminFilters.light==='green'?'selected':''}>Verde (Validado)</option>
+                <option value="yellow" ${ui.adminFilters.light==='yellow'?'selected':''}>Amarillo (Revisión manual)</option>
+                <option value="red" ${ui.adminFilters.light==='red'?'selected':''}>Rojo (Rechazado)</option>
+              </select>
+              <input type="text" class="input" placeholder="Buscar RUT, nombre, folio o boleto..." value="${esc(ui.adminFilters.search)}" oninput="updateAdminFilter('search', this.value)" style="min-width:240px;" />
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" onclick="exportFinanceCSV()">${ICON.csv} Descargar CSV (${rows.length})</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Folio</th>
+                  <th>Trabajador / RUT</th>
+                  <th>Faena</th>
+                  <th>Viaje / Turno</th>
+                  <th>Empresa + Boleto norm.</th>
+                  <th>Monto</th>
+                  <th>Semáforo</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => {
+                  const w = getWorker(r.workerId);
+                  const fn = getFaena(r.faena);
+                  const sm = SHIFT_META[r.shiftCode] || SHIFT_META.DESCANSO;
+                  return `
+                    <tr>
+                      <td class="mono fw-700">${esc(r.folio)}</td>
+                      <td>
+                        <div class="fw-700" style="color:var(--navy-900);">${esc(w.fullName)}</div>
+                        <div class="mono text-xs subtle">${esc(w.rutDisplay)}</div>
+                      </td>
+                      <td>${esc(fn.nombre)}</td>
+                      <td>
+                        <div>${formatDateCL(r.travelDate)}</div>
+                        <span class="badge shift-${r.shiftCode}" style="font-size:10px;padding:1px 6px;">${esc(sm.label)}</span>
+                      </td>
+                      <td>
+                        <div class="fw-600">${esc(r.carrier)}</div>
+                        <div class="mono text-xs subtle">${esc(normalizeCarrier(r.carrier))}#${esc(normalizeTicketNumber(r.ticketRaw))}</div>
+                      </td>
+                      <td class="fw-700" style="white-space:nowrap;">${formatCLP(r.amountCLP)}</td>
+                      <td>${renderTrafficBadge(r.trafficLight)}</td>
+                      <td class="text-xs muted">${esc(renderWorkflowLabel(r.workflow))}</td>
+                      <td><button type="button" class="btn btn-sm btn-outline" onclick="inspectReimbursement('${r.id}')">Revisar</button></td>
+                    </tr>
+                  `;
+                }).join('') || '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-subtle);">Sin resultados para los filtros seleccionados.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminDocuments() {
+      const docs = db.documents.filter(d => ui.adminDocFilter === 'ALL' || d.status === ui.adminDocFilter);
+      return `
+        <div class="two-col-admin">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Estado documental por trabajador</h3>
+              <select class="select" style="width:auto;padding:5px 9px;font-size:12px;" onchange="ui.adminDocFilter=this.value;renderAdmin();">
+                <option value="ALL" ${ui.adminDocFilter==='ALL'?'selected':''}>Todos los estados</option>
+                <option value="uploaded" ${ui.adminDocFilter==='uploaded'?'selected':''}>En revisión</option>
+                <option value="pending_upload" ${ui.adminDocFilter==='pending_upload'?'selected':''}>Pendiente carga</option>
+                <option value="verified" ${ui.adminDocFilter==='verified'?'selected':''}>Verificado</option>
+                <option value="available" ${ui.adminDocFilter==='available'?'selected':''}>Disponible (descarga)</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Trabajador</th><th>Documento</th><th>Estado</th><th>Acción RR. HH.</th></tr>
+                </thead>
+                <tbody>
+                  ${docs.map(d => {
+                    const w = getWorker(d.workerId);
+                    return `
+                      <tr>
+                        <td>
+                          <div class="fw-700">${esc(w.fullName)}</div>
+                          <div class="mono text-xs subtle">${esc(w.rutDisplay)}</div>
+                        </td>
+                        <td>
+                          <div class="fw-600">${esc(d.name)}</div>
+                          <div class="mono text-xs subtle">${d.filename ? esc(d.filename) : 'Sin archivo'}</div>
+                        </td>
+                        <td>${renderDocStatusBadge(d.status)}</td>
+                        <td style="white-space:nowrap;">
+                          ${d.direction === 'upload' && (d.status === 'uploaded' || d.status === 'rejected') ? `
+                            <button type="button" class="btn btn-sm btn-success" onclick="reviewDocument('${d.id}','verified')">Verificar</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="reviewDocument('${d.id}','rejected')">Observar</button>
+                          ` : (d.filename ? `<button type="button" class="btn btn-sm btn-outline" onclick="downloadSignedDoc('${d.id}')">Ver</button>` : '<span class="subtle text-xs">—</span>')}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Auditoría en tiempo real</h3>
+              <span class="badge badge-navy">${db.auditLogs.length} eventos</span>
+            </div>
+            <div style="max-height:460px;overflow-y:auto;">
+              ${db.auditLogs.map(log => `
+                <div style="padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;">
+                  <div class="flex items-center justify-between gap-2">
+                    <strong style="color:var(--navy-900);">${esc(log.action)}</strong>
+                    <span class="mono subtle text-xs">${esc(log.time)}</span>
+                  </div>
+                  <div class="muted">${esc(log.actor)} → <strong>${esc(log.target)}</strong></div>
+                  <div class="mono subtle text-xs">${esc(log.detail)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminShiftsImporter() {
+      const p = ui.excelPreview;
+      return `
+        <div class="two-col-admin">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Importar planilla Excel (.xlsx) → PostgreSQL</h3>
+              <span class="badge badge-blue">Worker asíncrono</span>
+            </div>
+            <p class="muted text-sm" style="margin-top:0;">
+              El portal <strong>no lee archivos Excel en vivo</strong> en cada solicitud del trabajador. La planilla se valida previamente y se persiste de forma atómica en PostgreSQL.
+            </p>
+            <div class="dropzone" style="padding:18px;">
+              <input type="file" id="excel-file-input" accept=".xlsx" class="hidden" onchange="handleExcelInput(this)" />
+              <div class="flex gap-2 flex-wrap" style="justify-content:center;">
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('excel-file-input').click()">${ICON.upload} Seleccionar archivo .xlsx</button>
+                <button type="button" class="btn btn-copper" onclick="simulateExcelPreview()">Simular carga Turnos_Diciembre_2026.xlsx</button>
+              </div>
+              <div class="helper mt-2">Columnas esperadas: <code>RUT</code>, <code>FECHA</code>, <code>FAENA</code>, <code>CODIGO_TURNO</code>, <code>CICLO</code></div>
+            </div>
+
+            ${p ? `
+              <div class="card mt-3" style="background:var(--surface-alt);">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div>
+                    <div class="fw-700" style="color:var(--navy-900);">${esc(p.filename)}</div>
+                    <div class="subtle text-xs">Periodo: ${esc(p.period)} · Validación previa completada</div>
+                  </div>
+                  <span class="badge badge-yellow">${p.errorRows} error(es)</span>
+                </div>
+                <div class="kpi-mini-grid">
+                  <div class="kpi-mini"><div class="kpi-mini-val">${p.totalRows}</div><div class="kpi-mini-lbl">Filas totales</div></div>
+                  <div class="kpi-mini"><div class="kpi-mini-val" style="color:var(--green-text);">${p.validRows}</div><div class="kpi-mini-lbl">Filas válidas</div></div>
+                  <div class="kpi-mini"><div class="kpi-mini-val" style="color:var(--red-text);">${p.errorRows}</div><div class="kpi-mini-lbl">Con error</div></div>
+                </div>
+                <div class="table-wrap mt-3">
+                  <table>
+                    <thead><tr><th>Fila</th><th>RUT</th><th>Columna</th><th>Motivo rechazo</th></tr></thead>
+                    <tbody>
+                      ${p.errors.map(er => `
+                        <tr>
+                          <td class="mono">${er.row}</td>
+                          <td class="mono">${esc(er.rut)}</td>
+                          <td class="mono">${esc(er.col)}</td>
+                          <td style="color:var(--red-text);">${esc(er.msg)}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+                <div class="flex gap-2 mt-3 flex-wrap">
+                  <button type="button" class="btn btn-success" onclick="commitExcelImport()">Confirmar carga en PostgreSQL (${p.validRows} turnos)</button>
+                  <button type="button" class="btn btn-outline" onclick="ui.excelPreview=null;renderAdmin();">Descartar</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Historial de lotes importados</h3>
+            </div>
+            ${db.importBatches.map(b => `
+              <div class="item-row">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="mono fw-700">${esc(b.id)}</span>
+                  <span class="badge badge-green">${esc(b.status)}</span>
+                </div>
+                <div class="fw-600 text-sm">${esc(b.filename)}</div>
+                <div class="text-xs muted">${esc(b.period)} · ${b.validRows} válidas / ${b.errorRows} errores · Por ${esc(b.by)}</div>
+                <div class="mono text-xs subtle">${esc(b.uploadedAt)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderWorker();
+      renderAdmin();
+    }
+
+    // Inicialización
+    render();
+  </script>
+</body>
+</html>
