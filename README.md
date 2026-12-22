@@ -4,7 +4,8 @@ Prototipo HTML interactivo y 100% autocontenido de la **Intranet de Trabajadores
 
 ## Cómo probarlo
 
-Abre [intranet_altosur_prototipo.html](intranet_altosur_prototipo.html) directamente con doble clic en cualquier navegador moderno (Windows o móvil). No requiere servidor, instalación ni conexión a internet (sin CDN externas; incluye cálculo `SHA-256` en JS puro compatible con protocolo `file://`).
+- **Demo online (GitHub Pages):** https://crispemu.github.io/altosur-intranet/
+- **Uso local / offline:** abre [intranet_altosur_prototipo.html](intranet_altosur_prototipo.html) directamente con doble clic en cualquier navegador moderno (Windows o móvil). No requiere servidor, instalación ni conexión a internet (sin CDN externas; incluye cálculo `SHA-256` en JS puro compatible con protocolo `file://`).
 
 ## Vistas incluidas
 
